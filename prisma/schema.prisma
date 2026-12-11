@@ -1,0 +1,201 @@
+generator client {
+ provider = "prisma-client-js"
+}
+datasource db {
+ provider = "postgresql"
+ url = env("DATABASE_URL")
+}
+model User {
+ id String @id @default(cuid())
+ email String @unique
+ name String
+ password String
+ createdAt DateTime @default(now())
+ sessions Session[]
+ progress LessonProgress[]
+ submissions Submission[]
+ xp XPTransaction[]
+ reviewCards UserReviewCard[]
+ achievements UserAchievement[]
+ weeklyGoal Int @default(3)
+ leaderboardVisible Boolean @default(false)
+ role String @default("USER")
+}
+model Session {
+ token String @id
+ userId String
+ expires DateTime
+ user User @relation(fields:[userId], references:[id], onDelete:Cascade)
+ @@index([userId])
+}
+model Course {
+ id String @id
+ title String
+ description String
+ modules Module[]
+ projects Project[]
+}
+model Module {
+ id String @id
+ courseId String
+ title String
+ position Int
+ course Course @relation(fields:[courseId],references:[id])
+ lessons Lesson[]
+ @@unique([courseId,position])
+}
+model Lesson {
+ slug String @id
+ moduleId String
+ position Int
+ title String
+ summary String
+ minutes Int
+ xp Int
+ explanation String
+ objectives String[]
+ example String
+ frameworkExample String?
+ frameworkNotes String?
+ exercise String
+ starter String
+ hints String[]
+ solution String
+ tests String
+ module Module @relation(fields:[moduleId],references:[id])
+ sources DocumentationSource[]
+ progress LessonProgress[]
+ submissions Submission[]
+ projectSteps ProjectStep[]
+ @@unique([moduleId,position])
+}
+model DocumentationSource {
+ id String @id
+ lessonId String
+ title String
+ url String
+ edition String
+ verifiedAt DateTime
+ lesson Lesson @relation(fields:[lessonId],references:[slug],onDelete:Cascade)
+ @@index([lessonId])
+}
+model LessonProgress {
+ userId String
+ lessonId String
+ completedAt DateTime @default(now())
+ user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+ lesson Lesson @relation(fields:[lessonId],references:[slug],onDelete:Cascade)
+ @@id([userId,lessonId])
+}
+model XPTransaction {
+ userId String
+ rewardKey String
+ amount Int
+ createdAt DateTime @default(now())
+ user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+ @@id([userId,rewardKey])
+}
+model Submission {
+ id String @id @default(cuid())
+ userId String
+ lessonId String
+ passed Boolean
+ createdAt DateTime @default(now())
+ user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+ lesson Lesson @relation(fields:[lessonId],references:[slug],onDelete:Cascade)
+ @@index([userId,createdAt])
+}
+model RateBucket {
+ key String @id
+ count Int
+ expires DateTime
+ @@index([expires])
+}
+
+model EcosystemSource {
+  slug String @id
+  name String
+  category String
+  description String
+  url String
+  verifiedAt DateTime
+  position Int @unique
+}
+
+model ReferenceEntry {
+ slug String @id
+ title String
+ category String
+ summary String
+ example String
+ lessonId String
+ sourceUrl String
+ verifiedAt DateTime
+ keywords String[]
+ reviewCards UserReviewCard[]
+ questions ReviewQuestion[]
+ @@index([category])
+}
+
+model ReviewQuestion {
+ id String @id
+ referenceSlug String
+ prompt String
+ options String[]
+ correctIndex Int
+ explanation String
+ position Int
+ reference ReferenceEntry @relation(fields:[referenceSlug],references:[slug],onDelete:Cascade)
+ @@index([referenceSlug,position])
+}
+
+model UserReviewCard {
+ userId String
+ referenceSlug String
+ dueAt DateTime @default(now())
+ repetitions Int @default(0)
+ correctCount Int @default(0)
+ wrongCount Int @default(0)
+ user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+ reference ReferenceEntry @relation(fields:[referenceSlug],references:[slug],onDelete:Cascade)
+ @@id([userId,referenceSlug])
+ @@index([userId,dueAt])
+}
+
+model Achievement {
+ id String @id
+ title String
+ description String
+ threshold Int
+ users UserAchievement[]
+}
+
+model UserAchievement {
+ userId String
+ achievementId String
+ earnedAt DateTime @default(now())
+ user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+ achievement Achievement @relation(fields:[achievementId],references:[id],onDelete:Cascade)
+ @@id([userId,achievementId])
+ @@index([achievementId,earnedAt])
+}
+
+model Project {
+ slug String @id
+ courseId String
+ title String
+ description String
+ archive String?
+ course Course @relation(fields:[courseId],references:[id])
+ steps ProjectStep[]
+}
+
+model ProjectStep {
+ projectSlug String
+ lessonId String
+ position Int
+ project Project @relation(fields:[projectSlug],references:[slug],onDelete:Cascade)
+ lesson Lesson @relation(fields:[lessonId],references:[slug],onDelete:Cascade)
+ @@id([projectSlug,lessonId])
+ @@unique([projectSlug,position])
+}

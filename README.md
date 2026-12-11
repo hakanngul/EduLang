@@ -1,0 +1,98 @@
+# Rust Academy
+
+Türkçe ve uygulamalı Rust öğrenme platformu. Rust Temelleri yolu, PostgreSQL’den yüklenen beş modülde 24 ders ve proje adımı, Monaco kod editörü, Rust oyun alanı ve testlerle kaydedilen öğrenme ilerlemesini içerir. Yedi öğrenme yolunda toplam 81 ders vardır.
+
+## Yerel geliştirme
+
+Node.js 22+, Docker ve Docker Compose gerekir. `.env.example` dosyasını `.env` olarak kopyala. PostgreSQL parolasını ve çalıştırıcı anahtarını değiştir. PostgreSQL parolası URL’nin bir parçası olduğundan URL güvenli bir değer kullan.
+
+```sh
+docker compose up -d db
+docker pull rust:1.91-slim-bookworm
+npm ci
+npx prisma generate
+npx prisma migrate deploy
+npm run seed
+```
+
+Bir terminalde `node --env-file=.env runner/server.mjs`, diğerinde `npm run dev` çalıştır. Uygulama `http://localhost:3000` adresinde açılır. `npm run seed`, dersleri ve kaynakları Prisma ile yeniden yükler ve kullanıcı ilerlemesine dokunmaz.
+
+Yönetici hesabı için önce normal kayıt oluştur, sonra sunucu ortamına `ACADEMY_ADMIN_EMAIL` değerini ekleyip `npm run seed` çalıştır. Bu e-posta ile eşleşen mevcut hesap yönetici rolü alır. İstemci üzerinden rol değiştirme yolu yoktur.
+
+## Doğrulama
+
+```sh
+npm run typecheck
+npm run build
+npx playwright install chromium
+npm test
+```
+
+Testler çalışan uygulama, PostgreSQL ve Rust çalıştırıcısını kullanır. Sistem Chromium’u için `CHROMIUM_PATH`, farklı bir test adresi için `TEST_BASE_URL` ayarla. Test kayıtları veritabanında kalır, bu yüzden ayrı bir test veritabanı kullan.
+
+## Mimari
+
+- **Uygulama.** Next.js App Router, React ve TypeScript. Tailwind ve shadcn bileşen yapısını izleyen temel arayüz bileşenleri. Monaco varlıkları uygulamadan sunulur.
+- **Veriler.** PostgreSQL ve Prisma migration’ları. Dersler, alıştırmalar, test verileri, dokümantasyon kaynakları ve ekosistem kataloğu veritabanından yüklenir.
+- **Oturum.** Parolalar ayrı salt değerleriyle scrypt kullanılarak saklanır. Oturum anahtarlarının özetleri veritabanında tutulur. Oturum çerezleri HttpOnly, SameSite=Lax ve HTTPS’te Secure özelliktedir.
+- **Çalıştırma.** Uygulama, Rust kaynak kodunu özel HTTP çalıştırıcısına gönderir. Çalıştırıcı her istek için ağ erişimi olmayan, yetkileri kaldırılmış ve salt okunur kök dosya sistemi olan geçici bir Docker konteyneri oluşturur. CPU, bellek, işlem sayısı, dosya boyutu, çalışma süresi ve çıktı sınırları uygulanır. API, değerlendirme için beklenen çıktıyı kendi tarafında karşılaştırır.
+- **İlerleme.** Başarılı test sonucu, tamamlanma ve XP kaydını tek veritabanı işleminde oluşturur. Benzersiz kayıt anahtarları tekrar XP kazanımını engeller. Seri, İstanbul saatine göre ders tamamlanan günlerden hesaplanır.
+- **Öğrenme araçları.** Hızlı başvuru, arama, Ownership görselleştirmesi ve sunucuda değerlendirilen tekrar soruları vardır. Yanlış yanıtlanan kavramlar daha erken geri gelir. Derleyici çıktısı özgün biçiminde gösterilir; kural tabanlı kod rehberi kademeli Türkçe ipuçları verir.
+- **Projeler.** Dört proje, otomatik test edilen ders adımlarına bağlanır. Tamamlanma sunucudaki ders ilerlemesinden hesaplanır. Axum, Actix Web ve Rocket Cargo projeleri indirilebilir ve yerel entegrasyon testleri içerir.
+- **Topluluk ve yönetim.** Haftalık hedef, başarımlar ve yalnızca açıkça katılmayı seçen hesapları gösteren liderlik tablosu vardır. Yönetici rolü, mevcut kursları, dersleri, başvuru maddelerini ve kaynakları düzenleyebilir.
+
+## Dağıtım
+
+`Dockerfile` yalnızca Next.js uygulamasını paketler. PostgreSQL migration’larını ayrı bir dağıtım adımında çalıştır ve uygulamaya `DATABASE_URL`, `RUNNER_URL`, `RUNNER_TOKEN` ve HTTPS adresini belirten `PUBLIC_ORIGIN` ayarlarını ver. Docker soketini web uygulamasına bağlama. 
+
+Önizleme, tek kullanıcılı bulut ortamındaki rootless Docker ile doğrulandı. Bu ortamın VFS depolama sürücüsünde disk kullanımını azaltmak için Alpine konteynerine yalnızca resmî Rust 1.91.1 araç zinciri salt okunur bağlandı. Bu seçenek, hazır musl araç zincirinin mutlak yolunu `RUNNER_TOOLCHAIN_DIR` ile alır. Varsayılan yerel kurulum resmî Rust imajını kullanır. Herkese açık bir dağıtım için çalıştırıcıyı uygulama ve veritabanından ayrı, özel ağdaki bir işçi makinesinde çalıştır. İşçi ortamına sır dosyalarını veya uygulama disklerini bağlama. `RUNNER_RUNTIME` ile bu işçi için yapılandırılmış gVisor gibi ek bir izolasyon katmanı seç. İşçi bağlantısını özel ağ ve TLS ile koru. Reverse proxy doğrulanmış istemci IP başlığının üzerine yazıyorsa `TRUSTED_IP_HEADER` ayarını kullan. Süresi dolan oturum ve hız sınırı kayıtları için veritabanında düzenli temizlik çalıştır.
+
+## Uygulama planı
+
+1. **İlk kilometre taşı.** Türkçe gezinme, kullanıcı hesabı, öğrenme paneli, Rust Temelleri, sürüm bilgili kaynaklar, Monaco, izole Rust çalıştırma, otomatik kontroller ve kalıcı ilerleme tamamlandı.
+2. **Temel müfredat.** Dilimler, veri modelleme, koleksiyonlar, hata yönetimi, generics, trait’ler, lifetimes, modüller, birim testleri, hata düzeltme alıştırmaları ve üç adımlı Todo CLI tamamlandı.
+3. **Ekosistem dersleri.** Orta Seviye Rust ve Async, Axum, Actix Web, Rocket, Tauri ve Dioxus yolları eklendi. Diğer katalog frameworkleri için ayrıntılı kurslar henüz hazırlanmadı.
+4. **Platform.** Başvuru, tekrar, proje adımları, temel başarımlar, haftalık hedef, isteğe bağlı liderlik ve mevcut içerikleri düzenleyen yönetim ekranı eklendi. Çok dosyalı framework projelerini tarayıcıda Cargo ile değerlendirme ve üretken AI sağlayıcısı henüz yoktur.
+
+## Dokümantasyon araştırması
+
+11 Aralık 2026 tarihinde Rust Book’un kurulum ve Cargo, değişkenler, fonksiyonlar, kontrol akışı, ownership ve borrowing bölümleri kontrol edildi. Ders kayıtları ilgili bölümü, doğrulama tarihini ve Rust 2024 edition bilgilerini içerir. Erişilen Rust Book, 1.98.0 ve sonraki Rust sürümlerini temel aldığını belirtiyor. Ders örnekleri ve kontroller Rust **1.91.1** ile de çalışacak temel API’leri kullanır.
+
+- [Rust Documentation](https://doc.rust-lang.org/) · [The Rust Book](https://doc.rust-lang.org/book/) · [Rust Reference](https://doc.rust-lang.org/reference/)
+- [Rust By Example](https://doc.rust-lang.org/rust-by-example/) · [Cargo Book](https://doc.rust-lang.org/cargo/) · [Rust Standard Library](https://doc.rust-lang.org/std/) · [Rustlings](https://github.com/rust-lang/rustlings)
+- Katalogdaki [Tokio](https://tokio.rs/), [Axum](https://docs.rs/axum/latest/axum/), [Actix Web](https://actix.rs/), [Rocket](https://rocket.rs/), [Leptos](https://leptos.dev/), [Dioxus](https://dioxuslabs.com/), [SQLx](https://github.com/launchbadge/sqlx), [Diesel](https://diesel.rs/), [SeaORM](https://www.sea-ql.org/SeaORM/), [Bevy](https://bevy.org/), [Clap](https://docs.rs/clap/latest/clap/), [Ratatui](https://ratatui.rs/), [Serde](https://serde.rs/) ve [Reqwest](https://docs.rs/reqwest/latest/reqwest/) bağlantıları aynı tarihte kontrol edildi. Bu katalog resmî kaynakları listeler. Her kursun API ve sürüm uyumluluğu ilgili kurs hazırlanırken doğrulanır.
+
+İlk altı dersteki üçer kontrolün ardından 16 yeni ders ve proje adımı eklendi. Yeni içerik Rust Book’un 3–12. bölümlerindeki ilgili sayfalar ve Todo CLI için kararlı Rust standart kütüphanesi belgeleriyle karşılaştırıldı. Her ders kendi kaynak bağlantısını ve doğrulama tarihini taşır.
+
+Yeni örneklerin, başlangıç kodlarının ve referans çözümlerin tamamını çalışan Rust servisiyle denetlemek için `node --env-file=.env scripts/check-fundamentals.mjs` komutunu çalıştır.
+
+Bir ders güncellenirken kaynak bölümü yeniden kontrol edilir, doğrulama tarihi güncellenir ve örnekler hedef Rust sürümünde çalıştırılır.
+
+## Orta seviye ve Axum eğitim yolları
+
+Rust Temelleri’nin ardından **Orta Seviye Rust ve Async** altı ders içerir. **Axum ile Todo API** giriş, orta ve ileri seviyede dört derslik üç modül ve indirilebilir Cargo projesi içerir. Dersler sabit sürüm belgeleriyle birlikte veritabanına yüklenir. İlerleme her öğrenme yolu için ayrı görünür.
+
+Tokio ve Axum alıştırmaları için işçinin kullanacağı **aynı Rust sürümü ve hedefiyle** sabit bağımlılık paketini güvenilir bir derleme ortamında hazırla.
+
+```sh
+runner/prepare-course-deps.sh /mutlak/yol/academy-course-libs
+```
+
+Çalıştırıcıya `RUNNER_COURSE_LIBS_DIR=/mutlak/yol/academy-course-libs` ver ve hizmeti yeniden başlat. Çalıştırıcı bu dizini salt okunur bağlar. Öğrenci kodu ağ erişimi kapalı olarak çalışır ve alıştırma çalıştırırken Cargo bağımlılık indirmez. Ders kodu yalnızca dersin veritabanında tanımlı çalışma ortamını kullanır. Derleyici hedefi ile paket hedefi aynı olmalıdır. Standart kütüphane derslerinde bu ayar gerekmez.
+
+Yeni derslerin örneklerini ve çözümlerini `node --env-file=.env scripts/check-fundamentals.mjs --next` komutuyla doğrula. Yerel Axum projesi `projects/todo-api/` dizinindedir. Derslerdeki ZIP, kaynak kodu, kilit dosyasını ve Türkçe çalıştırma kılavuzunu içerir. HTTP ve PostgreSQL kalıcılık testlerinin komutları proje README’sindedir.
+
+## Actix Web ve Rocket örnek projeleri
+
+**Actix Web ile Otel Rezervasyonu** ve **Rocket ile Kütüphane Ödünç Sistemi**, Dersler sayfasında giriş, orta ve ileri seviyeli ayrı öğrenme yollarıdır. Tarayıcı alıştırmaları standart Rust ile, ağ erişimi kapalı olarak iş kurallarını sınar. Derslerdeki indirilebilir Cargo projeleri gerçek HTTP sunucusunu ve framework entegrasyon testlerini içerir.
+
+- Actix Web projesi `projects/actix-hotel/` dizininde.
+- Rocket projesi `projects/rocket-library/` dizininde.
+- Her projenin yerel çalıştırma ve test komutları kendi README dosyasındadır.
+- Yeni tarayıcı alıştırmalarını `node --env-file=.env scripts/check-fundamentals.mjs --frameworks` ile denetle.
+
+## Tauri ve Dioxus öğreticileri
+
+Tauri v2 ve Dioxus 0.7.10 yolları giriş, orta ve ileri modüllerinde 12’şer ders içerir. Her ders, konuya özgü yerel framework kodunu ve kurulum notlarını veritabanından gösterir. Tarayıcı editörü, aynı fikrin standart Rust alıştırmasını ağ erişimi kapalı çalıştırıcıda doğrular. Framework örneklerini derlemek için ilgili dersin yerel ortamını kullan.
+
+Yeni dersleri ekleyen şema değişikliğini `npx prisma migrate deploy` ile uygula, Prisma istemcisini yeniden üret ve `npm run seed` çalıştır. Tarayıcı alıştırmalarının örneklerini, başlangıç kodlarını ve referans çözümlerini `node --env-file=.env scripts/check-fundamentals.mjs --ui` ile denetle.

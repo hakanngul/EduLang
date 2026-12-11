@@ -1,0 +1,13 @@
+[package]
+name = "actix-hotel"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.91"
+
+[dependencies]
+actix-web = { version = "=4.11.0", default-features = false, features = ["macros"] }
+serde = { version = "=1.0.228", features = ["derive"] }
+
+[profile.dev]
+debug = 0
+incremental = false

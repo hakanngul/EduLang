@@ -1,0 +1,18 @@
+[package]
+name = "todo-api"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.91"
+
+[dependencies]
+axum = { version = "=0.8.7", default-features = false, features = ["http1", "json", "query", "tokio"] }
+serde_json = "=1.0.145"
+tokio = { version = "=1.48.0", features = ["rt", "net", "sync"] }
+tokio-postgres = "=0.7.15"
+
+[dev-dependencies]
+tower = { version = "=0.5.2", features = ["util"] }
+
+[profile.dev]
+debug = 0
+incremental = false

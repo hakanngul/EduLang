@@ -1,0 +1,17 @@
+node_modules/
+.next/
+.env
+work/
+test-results/
+*.tsbuildinfo
+/public/vendor/
+.env.*
+!.env.example
+.cache/
+.agents/
+.aws/
+.codex/
+shared/
+scratch/
+library-files/
+edulang-repo/

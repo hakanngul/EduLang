@@ -1,0 +1,16 @@
+export const ecosystem = [
+ ['tokio','Tokio','Async çalışma zamanı','Async görevler, zamanlayıcılar ve ağ işlemleri için çalışma zamanı.','https://tokio.rs/'],
+ ['axum','Axum','Web','Tokio ve Tower ekosistemiyle HTTP servisleri oluştur.','https://docs.rs/axum/latest/axum/'],
+ ['actix','Actix Web','Web','Yönlendirme ve istek işleyicileriyle HTTP uygulamaları geliştir.','https://actix.rs/'],
+ ['rocket','Rocket','Web','Tür denetimli istek verileriyle HTTP hizmetleri oluştur.','https://rocket.rs/'],
+ ['leptos','Leptos','Arayüz','Reaktif web arayüzleri ve sunucu fonksiyonları geliştir.','https://leptos.dev/'],
+ ['dioxus','Dioxus','Arayüz','Bileşenlerle birden çok platforma yönelik arayüzler yaz.','https://dioxuslabs.com/'],
+ ['sqlx','SQLx','Veritabanı','Async sorgular çalıştır ve desteklenen sorguları derleme sırasında denetle.','https://github.com/launchbadge/sqlx'],
+ ['diesel','Diesel','Veritabanı','Tür denetimli bir sorgu oluşturucu ve ORM kullan.','https://diesel.rs/'],
+ ['seaorm','SeaORM','Veritabanı','Async ORM ile kayıt ve ilişkileri modelle.','https://www.sea-ql.org/SeaORM/'],
+ ['bevy','Bevy','Oyun','Entity Component System ile oyun sistemleri oluştur.','https://bevy.org/'],
+ ['clap','Clap','Komut satırı','Komut satırı seçeneklerini ve alt komutları ayrıştır.','https://docs.rs/clap/latest/clap/'],
+ ['ratatui','Ratatui','Komut satırı','Terminalde etkileşimli arayüzler oluştur.','https://ratatui.rs/'],
+ ['serde','Serde','Veri','Rust veri yapılarını farklı biçimlere dönüştür.','https://serde.rs/'],
+ ['reqwest','Reqwest','HTTP istemcisi','HTTP istekleri gönder ve yanıtları işle.','https://docs.rs/reqwest/latest/reqwest/'],
+]
