@@ -24,11 +24,13 @@ export async function startSession(userId: string, secure: boolean) {
   const token = randomBytes(32).toString('base64url')
   const expires = new Date(Date.now()+30*86400000)
   await db.session.create({data:{token:hash(token),userId,expires}})
-  ;(await cookies()).set(cookieName,token,{httpOnly:true,sameSite:'lax',secure,path:'/',expires})
+  const embeddedPreview = process.env.ACADEMY_EMBEDDED_PREVIEW === '1' && secure
+  ;(await cookies()).set(cookieName,token,{httpOnly:true,sameSite:embeddedPreview?'none':'lax',secure,partitioned:embeddedPreview,path:'/',expires})
 }
 export async function endSession() {
   const jar = await cookies()
   const token = jar.get(cookieName)?.value
   if (token) await db.session.deleteMany({where:{token:hash(token)}})
-  jar.delete(cookieName)
+  if (process.env.ACADEMY_EMBEDDED_PREVIEW === '1') jar.set(cookieName,'',{httpOnly:true,sameSite:'none',secure:true,partitioned:true,path:'/',expires:new Date(0)})
+  else jar.delete(cookieName)
 }

@@ -7,7 +7,7 @@ export function Account({register,next}:{register:boolean;next:string}){
  const [error,setError]=useState('')
  const [busy,setBusy]=useState(false)
  const other=register?'/giris':'/kayit'
- return <div className="auth-card"><span className="lesson-icon icon-0"><Terminal size={22}/></span><h1>{register?'Hesap oluştur':'Tekrar hoş geldin'}</h1><p>{register?'İlerlemeni kaydet ve öğrenmeye başla.':'Rust öğrenimine kaldığın yerden devam et.'}</p>
+ return <div className="auth-card"><span className="lesson-icon icon-0"><Terminal size={22}/></span><h1>{register?'Hesap oluştur':'Tekrar hoş geldin'}</h1><p>{register?'İlerlemeni kaydet ve öğrenmeye başla.':'Öğrenimine kaldığın yerden devam et.'}</p>
  <form onSubmit={async event=>{
   event.preventDefault()
   if(busy) return
