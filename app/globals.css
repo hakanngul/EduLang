@@ -245,3 +245,30 @@ progress::-webkit-progress-bar{background:#322a36}progress::-webkit-progress-val
 /* Go Academy */
 .go-academy{--go:#00add8}.go-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px, .92fr);gap:38px;align-items:center;padding:52px 0 72px}.go-hero h1{font-size:clamp(3rem,6vw,5.5rem);line-height:1.03;letter-spacing:-.055em;max-width:700px}.go-hero .page-lead{max-width:570px}.go-actions{display:flex;gap:12px;flex-wrap:wrap;margin:28px 0}.go-demo{min-width:0;padding:16px;border:1px solid #14495b;background:linear-gradient(145deg,#08232c,#0d1118);border-radius:20px}.go-demo .small{margin:12px 4px 0}.go-paths{padding:38px 0 64px}.go-paths>h2,.go-sources h2{font-size:2.2rem;letter-spacing:-.03em}.go-course-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:26px}.go-course-card{display:flex;flex-direction:column;min-height:265px;padding:24px;border:1px solid #27353d;background:#111b22;border-radius:17px;color:inherit;text-decoration:none;transition:transform .2s,border-color .2s}.go-course-card:hover{transform:translateY(-4px);border-color:#00add8}.go-course-icon{display:grid;place-items:center;width:42px;height:42px;color:#00add8;background:#0b3641;border-radius:11px}.go-course-card small{margin-top:20px;color:#64c6de;letter-spacing:.1em;font-size:10px}.go-course-card h3{margin:8px 0;font-size:1.4rem}.go-course-card p{color:#aebbc2;line-height:1.55}.go-course-foot{display:flex;justify-content:space-between;align-items:center;color:#73cfe7;margin-top:auto;padding-top:20px}.go-sources{border-top:1px solid #263238;padding:38px 0 70px}.go-sources p{max-width:790px;line-height:1.7}.go-sources a{color:#65d4ee}.go-tabs{display:flex;gap:8px;overflow:auto;padding:18px 0 30px}.go-tabs a{white-space:nowrap;padding:10px 14px;border:1px solid #34424b;border-radius:9px;color:#b5c2c9;text-decoration:none}.go-tabs a[aria-current=page]{border-color:#00add8;background:#073742;color:#9ee7f7}.go-symbol{background:#073742!important;color:#75d8ef!important}
 @media(max-width:900px){.go-hero{grid-template-columns:1fr}.go-course-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:620px){.go-course-grid{grid-template-columns:1fr}}
+
+/* Go kimliği: resmî Go mavisi ve koyu mavi yüzeyler. Rust renkleri kendi sayfalarında kalır. */
+.go-surface{--accent:#00add8;--accent-deep:#008fb5;color:#ecf8fc}
+.go-surface :focus-visible,.go-editor :focus-visible{outline-color:#64d8ef}
+.go-surface .section-label{color:#67d8ef}.go-surface .section-label>span{background:#29b8d8}
+.go-surface .button-primary,.go-editor .button-primary{background:#00add8;border-color:#39c5e5;color:#05202a;box-shadow:0 4px 16px #00add82e,inset 0 1px #ffffff55}
+.go-surface .button-primary:hover,.go-editor .button-primary:hover{background:#51d4ee;border-color:#81e3f5}
+.go-surface .button-outline,.go-editor .button-outline{background:#102635;border-color:#27576b;color:#d8f3fa}
+.go-surface .button-outline:hover,.go-editor .button-outline:hover{background:#16394b;border-color:#51c8e3}
+.go-surface .button-ghost,.go-editor .button-ghost{color:#b7d7e2}.go-surface .button-ghost:hover,.go-editor .button-ghost:hover{background:#173647}
+.go-academy{position:relative}.go-academy::before{content:"";position:absolute;z-index:-1;top:0;left:10%;width:82%;height:420px;background:radial-gradient(ellipse at 45% 10%,#00648638,transparent 67%);pointer-events:none}
+.go-hero h1{background:linear-gradient(105deg,#f2fbff 16%,#7fdef0 68%,#00add8 100%);background-clip:text;-webkit-text-fill-color:transparent}
+.go-hero .page-lead{color:#b8d4de}.go-hero .small{color:#8eafbd}
+.go-demo{border-color:#1a7893;background:linear-gradient(145deg,#073347,#091722);box-shadow:0 28px 75px #00465a25,inset 0 1px #70dbee18}
+.go-course-card{border-color:#24576a;background:linear-gradient(155deg,#0e2a39,#0c1d2a 72%)}.go-course-card:hover{border-color:#42cce8;box-shadow:0 18px 35px #00475a35}
+.go-course-icon{background:#0c475b;color:#78e1f4}.go-course-card small,.go-course-foot{color:#74d7eb}.go-sources{border-color:#235064}
+.go-surface .course-panel,.go-surface .lesson-workspace{border-color:#245165;background:#101f2b}
+.go-surface .lesson-icon,.go-surface .course-number{border-color:#21647a;background:#103f51;color:#68d5ed}
+.go-surface .course-row:hover{background:#123446}.go-surface .course-row:hover h3,.go-surface .save-note a,.go-surface .source a{color:#69d7ed}
+.go-surface .course-progress,.go-surface .lesson-meta span:nth-child(2){color:#82dfef}
+.go-surface .example-code{border-color:#28576a;background:#0b1b27}.go-surface .framework-walkthrough{border-color:#27576a;background:#112633}
+.go-surface .go-tabs a[aria-current=page]{border-color:#3bc7e5;background:#0b4155;color:#b9f1fb}
+.go-editor{border-color:#24627a;background:#0a1722;box-shadow:0 16px 55px #0018246b}
+.go-editor .window-bar,.go-editor .console-bar{background:#102534;border-color:#245065}.go-editor .file-tab{border-color:#00add8;color:#d9f4fb}.go-editor .file-tab span{color:#43c9e5}.go-editor .edition{color:#8bc8d9}
+.go-editor .window-dots i:first-child{background:#00add8}.go-editor .window-dots i:nth-child(2){background:#66cce3}.go-editor .window-dots i:nth-child(3){background:#a6e7ef}
+.go-editor .console-output{background:#0a1722;color:#dceef5}.go-editor .console-bar>span{color:#b1d6e3}.go-editor .diagnostic svg{color:#43c9e5}
+.academy-card-go{opacity:1;background:radial-gradient(circle at 85% 15%,#007c9b55,transparent 42%),linear-gradient(145deg,#143848,#102331 73%);border-color:#277e98}.academy-card-go:hover{transform:translateY(-5px);border-color:#69d8ee;box-shadow:0 18px 45px #001f2a8c}.academy-card-go .academy-status-live,.academy-card-go .academy-category,.academy-card-go h3 span{color:#72d9eb}.academy-card-go .academy-status-live i{background:#00add8;box-shadow:0 0 10px #00add8}.academy-card-go .academy-round-arrow{background:#00add8;color:#06252f}.academy-card-go p,.academy-card-go .academy-card-foot{color:#b5d8e2}
