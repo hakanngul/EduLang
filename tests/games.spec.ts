@@ -42,3 +42,27 @@ test('labirent üç adımı ve sonuç açıklamasını gösterir',async({page})=
  await expect(page.getByRole('heading',{name:'Doğru cevap!'})).toBeVisible()
  await expect(page.getByText(/String önce ilk tarafından sahiplenilir/)).toBeVisible()
 })
+
+test('dil filtresi her oyun türünde Rust ve Go için eşit içerik gösterir',async({page})=>{
+ for(const [language,label] of [['go','Go'],['rust','Rust']] as const){
+  await page.goto(`/oyunlar?dil=${language}`)
+  await expect(page.getByRole('link',{name:new RegExp(`^${label} 7$`)})).toHaveAttribute('aria-current','page')
+  await expect(page.locator('.game-card')).toHaveCount(7)
+  await expect(page.locator('#output .game-card')).toHaveCount(2)
+  await expect(page.locator('#detective .game-card')).toHaveCount(2)
+  await expect(page.locator('#labyrinth .game-card')).toHaveCount(3)
+  const links=await page.locator('.game-card').evaluateAll(items=>items.map(item=>item.getAttribute('href')))
+  expect(links.every(href=>href?.includes(`?dil=${language}`))).toBeTruthy()
+ }
+ await page.goto('/oyunlar/go-deger-labirenti-slice?dil=go')
+ await expect(page.getByRole('heading',{name:'Slice görünümü'})).toBeVisible()
+ await expect(page.getByRole('link',{name:'Tüm oyunlar'})).toHaveAttribute('href','/oyunlar?dil=go')
+ await page.locator('.game-options label').nth(0).click()
+ await page.getByRole('button',{name:'Sonraki adım'}).click()
+ await page.locator('.game-options label').nth(1).click()
+ await page.getByRole('button',{name:'Sonraki adım'}).click()
+ await page.locator('.game-options label').nth(1).click()
+ await page.getByRole('button',{name:'Cevabı değerlendir'}).click()
+ await expect(page.getByRole('heading',{name:'Doğru cevap!'})).toBeVisible()
+ await expect(page.getByRole('link',{name:/Sonraki oyun/})).toHaveAttribute('href',/dil=go/)
+})
