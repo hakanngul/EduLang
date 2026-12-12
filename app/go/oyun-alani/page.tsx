@@ -1,0 +1,4 @@
+import Link from 'next/link'
+import {CodeEditor} from '@/components/editor'
+export const metadata={title:'Go Oyun Alanı | EduLang'}
+export default function GoPlayground(){return <main className="shell interior"><div className="eyebrow section-label"><span/> GO ACADEMY / OYUN ALANI</div><h1>Go kodunu dene.</h1><p className="page-lead">Kodunu düzenle ve gerçek Go çıktısını gör. Bu alan serbest deneme içindir; ilerlemen ders testlerini tamamladığında kaydedilir.</p><p className="small">Kodun resmî Go Playground hizmetine gönderilir. Gizli anahtar veya özel veri yazma.</p><CodeEditor language="go" starter={'package main\n\nimport "fmt"\n\nfunc main() {\n    fmt.Println("Merhaba, Go!")\n}'}/><p className="save-note"><Link href="/go/dersler?yol=go-temeller">İlk Go dersine geç →</Link></p></main>}

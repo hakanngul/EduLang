@@ -1,6 +1,6 @@
 # EduLang
 
-EduLang, programlama dilleri için Türkçe ve uygulamalı akademiler sunan bir platformdur. İlk canlı akademi Rust Academy’dir. Rust Temelleri yolu, PostgreSQL’den yüklenen beş modülde 24 ders ve proje adımı, Monaco kod editörü, Rust oyun alanı ve testlerle kaydedilen öğrenme ilerlemesini içerir. Yedi öğrenme yolunda toplam 81 ders vardır. Ana sayfada Python, JavaScript ve Go akademileri açıkça “Yakında” olarak gösterilir; bu diller için henüz kurs veya çalıştırıcı sunulmaz.
+EduLang, programlama dilleri için Türkçe ve uygulamalı akademiler sunan bir platformdur. Rust Academy ve Go Academy canlıdır. Go Academy; Go Temelleri, Orta Seviye Go ve Gin, Echo, Chi, Fiber yollarında veritabanından yüklenen 38 uygulamalı ders sunar. Derslerde Monaco editörü, resmî Go Playground üzerinden gerçek çalıştırma, gizli testler ve kaydedilen ilerleme vardır. Python ve JavaScript akademileri hazırlık aşamasındadır.
 
 ## Yerel geliştirme
 
@@ -96,3 +96,10 @@ Yeni derslerin örneklerini ve çözümlerini `node --env-file=.env scripts/chec
 Tauri v2 ve Dioxus 0.7.10 yolları giriş, orta ve ileri modüllerinde 12’şer ders içerir. Her ders, konuya özgü yerel framework kodunu ve kurulum notlarını veritabanından gösterir. Tarayıcı editörü, aynı fikrin standart Rust alıştırmasını ağ erişimi kapalı çalıştırıcıda doğrular. Framework örneklerini derlemek için ilgili dersin yerel ortamını kullan.
 
 Yeni dersleri ekleyen şema değişikliğini `npx prisma migrate deploy` ile uygula, Prisma istemcisini yeniden üret ve `npm run seed` çalıştır. Tarayıcı alıştırmalarının örneklerini, başlangıç kodlarını ve referans çözümlerini `node --env-file=.env scripts/check-fundamentals.mjs --ui` ile denetle.
+
+
+## Go Academy
+
+`/go` giriş sayfası, `/go/dersler` öğrenme yolları ve `/go/oyun-alani` serbest editördür. Go kodu uygulama sunucusunda çalışmaz; API, kodu resmî Go Playground hizmetine gönderir. Bu yüzden özel veri veya anahtar yazılmamalıdır. Testler sunucuda eklenir ve sonuçlar sunucuda değerlendirilir. Go Playground dış hizmetine erişilemezse çalıştırma geçici olarak kullanılamaz. Framework örnekleri yerel `go.mod` projesi gerektirir; tarayıcıdaki alıştırmalar standart Go ile iş kurallarını uygular. Derslerin kaynak sürümleri ve son doğrulama tarihleri her dersin altında kayıtlıdır.
+
+Go içeriği `prisma/go-course.mjs` ve `prisma/go-frameworks.mjs` dosyalarında tutulur, `npm run seed` ile PostgreSQL'e aktarılır. Şema değişikliği `npx prisma migrate deploy` ile uygulanır.

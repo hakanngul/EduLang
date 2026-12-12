@@ -32,8 +32,10 @@ model Course {
  id String @id
  title String
  description String
+ language String @default("rust")
  modules Module[]
  projects Project[]
+ @@index([language])
 }
 model Module {
  id String @id
