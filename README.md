@@ -1,6 +1,6 @@
-# Rust Academy
+# EduLang
 
-Türkçe ve uygulamalı Rust öğrenme platformu. Rust Temelleri yolu, PostgreSQL’den yüklenen beş modülde 24 ders ve proje adımı, Monaco kod editörü, Rust oyun alanı ve testlerle kaydedilen öğrenme ilerlemesini içerir. Yedi öğrenme yolunda toplam 81 ders vardır.
+EduLang, programlama dilleri için Türkçe ve uygulamalı akademiler sunan bir platformdur. İlk canlı akademi Rust Academy’dir. Rust Temelleri yolu, PostgreSQL’den yüklenen beş modülde 24 ders ve proje adımı, Monaco kod editörü, Rust oyun alanı ve testlerle kaydedilen öğrenme ilerlemesini içerir. Yedi öğrenme yolunda toplam 81 ders vardır. Ana sayfada Python, JavaScript ve Go akademileri açıkça “Yakında” olarak gösterilir; bu diller için henüz kurs veya çalıştırıcı sunulmaz.
 
 ## Yerel geliştirme
 

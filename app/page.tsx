@@ -1,37 +1,52 @@
 import Link from 'next/link'
-import { ArrowRight, ArrowUpRight, BookOpen, Braces, Check, ChevronRight, Code2, Cpu, FlaskConical, Layers3, Terminal, Zap } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, BookOpen, Check, ChevronRight, Code2, Compass, Layers3, Sparkles, Terminal, Trophy } from 'lucide-react'
 import { CodeEditor } from '@/components/editor'
 import { courseLessons, db } from '@/lib/db'
 
 const demo = 'fn main() {\n    let dil = "Rust";\n    let hedef = "öğrenmek";\n\n    println!("Merhaba, {dil}! 🦀");\n    println!("Bugünkü hedef: {hedef}.");\n}'
-const features = [
- {icon:Terminal,title:'Gerçek Rust derleyicisi',detail:'Kodunu tarayıcıda çalıştır'},
- {icon:BookOpen,title:'Türkçe öğrenme',detail:'Baştan sona Türkçe içerik'},
- {icon:FlaskConical,title:'Otomatik testler',detail:'Çözümünü anında doğrula'},
- {icon:Zap,title:'Kendi hızında ilerle',detail:'İlerlemeni ve XP’ni takip et'},
+const futureAcademies = [
+ {name:'Python Academy',symbol:'Py',description:'Temel sözdiziminden veri ve otomasyona uzanan uygulamalı yol.',tone:'python'},
+ {name:'JavaScript Academy',symbol:'JS',description:'Web’in dilini tarayıcıda yazarak ve deneyerek öğren.',tone:'javascript'},
+ {name:'Go Academy',symbol:'Go',description:'Sade sözdizimiyle servisler ve eşzamanlı programlama.',tone:'go'},
 ]
-const icons = [Terminal,Braces,Code2,Layers3,Cpu,FlaskConical]
+const steps = [
+ {number:'01',icon:Compass,title:'Yolunu seç',description:'İlgini çeken dili seç ve seviyene uygun derslerden başla.'},
+ {number:'02',icon:Code2,title:'Kod yazarak öğren',description:'Açıklamayı oku, örneği değiştir ve editörde kendin dene.'},
+ {number:'03',icon:Trophy,title:'İlerlemeni gör',description:'Testleri geç, projeleri tamamla ve öğrendiklerini tekrar et.'},
+]
+
 export default async function Home(){
- const [lessons, ecosystem] = await Promise.all([
-   courseLessons(), db.ecosystemSource.findMany({take:4,orderBy:{position:'asc'}}),
+ const [lessons,totalLessons,courses,projects] = await Promise.all([
+  courseLessons(),
+  db.lesson.count(),
+  db.course.count(),
+  db.project.count(),
  ])
- return <>
-   <section className="hero"><div className="shell hero-inner">
-     <div className="hero-copy"><div className="eyebrow hero-badge"><span className="live-dot"/> TÜRKÇE RUST ÖĞRENME PLATFORMU</div>
-       <h1>Rust’ı kod yazarak<br/><em>öğren.</em></h1>
-       <p>İlk satırından ownership’e kadar Rust’ı uygulayarak keşfet. Türkçe dersler, tarayıcıda çalışan bir editör ve gerçek derleyici tek yerde.</p>
-       <div className="hero-actions"><Link className="button button-primary" href="/dersler">Öğrenmeye Başla <ArrowRight size={18}/></Link><Link className="button button-outline" href="/oyun-alani"><Code2 size={18}/> Oyun Alanı</Link></div>
-       <div className="hero-note"><Check size={15}/> Ücretsiz başla <span/> <Check size={15}/> Kurulum gerektirmez</div>
-     </div>
-     <div className="hero-editor"><CodeEditor starter={demo} compact/><div className="editor-caption"><span><i/> Rust 1.91.1</span><span>MONACO EDITOR</span></div></div>
-   </div></section>
-   <section className="feature-band" aria-label="Platform özellikleri"><div className="shell feature-grid">{features.map(({icon:Icon,title,detail})=><div className="feature" key={title}><span className="feature-icon"><Icon size={19}/></span><div><strong>{title}</strong><p>{detail}</p></div></div>)}</div></section>
-   <section className="shell learning-section"><div className="section-top"><div><div className="eyebrow section-label"><span/> MÜFREDAT</div><h2>Rust Temelleri</h2><p>İlk programını yaz, sonra Rust’ın temel yapı taşlarını keşfet.</p></div><Link className="button button-outline" href="/dersler">Tüm dersler <ArrowUpRight size={16}/></Link></div>
-   <div className="lesson-grid">{lessons.slice(0,6).map((lesson,i)=>{const Icon=icons[i%icons.length];return <Link href={`/dersler/${lesson.slug}`} className="lesson-card" key={lesson.slug}><div className="card-top"><span className={`lesson-icon icon-${i%3}`}><Icon size={20}/></span><span className="mono lesson-time">{lesson.minutes} DK</span></div><h3>{lesson.title}</h3><p>{lesson.summary}</p><div className="card-bottom"><span>+{lesson.xp} XP</span><ChevronRight size={18}/></div></Link>})}</div>
-   </section>
-   <section className="shell learning-section"><div className="section-top"><div><div className="eyebrow section-label"><span/> EKOSİSTEM</div><h2>Rust ile neler yapabilirsin?</h2><p>Popüler kütüphaneleri kendi resmî kaynaklarından keşfet.</p></div><Link className="button button-outline" href="/kaynaklar#ekosistem">Ekosistemi keşfet <ArrowUpRight size={16}/></Link></div><div className="ecosystem-grid">{ecosystem.map(item=><a className="ecosystem-card" href={item.url} target="_blank" rel="noreferrer" key={item.slug}><span>{item.category}</span><h3>{item.name} <ArrowUpRight size={16}/></h3></a>)}</div></section>
-   <section className="shell learning-section"><div className="section-top"><div><h2>Temellerden web geliştirmeye</h2><p>Async Rust’ı öğren, ardından üç ayrı backend projesinde HTTP ve iş kurallarını uygula.</p></div></div><div className="ecosystem-grid"><Link className="ecosystem-card" href="/dersler?yol=orta-seviye"><h3>Orta Seviye Rust ve Async <ArrowRight size={16}/></h3></Link><Link className="ecosystem-card" href="/dersler?yol=axum-todo"><h3>Axum ile Todo API <ArrowRight size={16}/></h3></Link><Link className="ecosystem-card" href="/dersler?yol=actix-otel"><h3>Actix Web ile Otel Rezervasyonu <ArrowRight size={16}/></h3></Link><Link className="ecosystem-card" href="/dersler?yol=rocket-kutuphane"><h3>Rocket ile Kütüphane <ArrowRight size={16}/></h3></Link></div></section>
-   <section className="shell learning-section"><div className="section-top"><div><h2>Masaüstü ve arayüz geliştirme</h2><p>Tauri’de masaüstü entegrasyonunu, Dioxus’ta reaktif arayüzleri küçük örneklerle öğren.</p></div></div><div className="ecosystem-grid"><Link className="ecosystem-card" href="/dersler?yol=tauri"><h3>Tauri <ArrowRight size={16}/></h3></Link><Link className="ecosystem-card" href="/dersler?yol=dioxus"><h3>Dioxus <ArrowRight size={16}/></h3></Link></div></section>
-   <section className="shell bottom-section"><div className="bottom-cta"><div><h2>İlk programın seni bekliyor.</h2><p>Bir ders seç, kodu değiştir ve sonucunu anında gör.</p></div><Link className="button button-primary" href={lessons[0]?`/dersler/${lessons[0].slug}`:'/dersler'}>İlk derse geç <ArrowRight size={17}/></Link></div></section>
- </>
+ return <div className="platform-home">
+  <section className="platform-hero"><div className="shell platform-hero-grid">
+   <div className="platform-hero-copy"><div className="platform-kicker"><span className="platform-kicker-dot"/> YENİ NESİL ÖĞRENME ALANI <span className="platform-kicker-line"/> EDULANG</div>
+    <h1>Bir dil seç.<br/><span>Yeni bir dünya</span><br/>inşa et.</h1>
+    <p>Programlama dillerini okuyarak değil, kod yazarak öğren. Her Academy; Türkçe anlatım, gerçek alıştırmalar ve adım adım ilerleyen bir öğrenme yolu sunar.</p>
+    <div className="platform-hero-actions"><Link className="button platform-primary" href="/dersler">Öğrenmeye Başla <ArrowRight size={17}/></Link><a className="button platform-secondary" href="#akademiler">Akademileri keşfet <ChevronRight size={17}/></a></div>
+    <div className="platform-hero-proof"><span className="proof-icons"><i>R</i><i>Py</i><i>JS</i></span><span>İlk durak: <strong>Rust Academy</strong> şimdi açık</span></div>
+   </div>
+   <div className="academy-preview" aria-label="Akademi seçimi önizlemesi"><div className="preview-top"><span><Layers3 size={15}/> EDULANG / AKADEMİLER</span><span className="preview-live"><i/> CANLI</span></div><div className="preview-intro"><span className="preview-overline">ÖĞRENME ALANIN</span><h2>Hangi dili keşfedeceksin?</h2><p>Bir Academy seç, ilk satırından gerçek projelere ilerle.</p></div>
+    <Link href="/dersler" className="preview-rust"><span className="academy-symbol rust-symbol">R</span><span><small>ÖĞRENMEYE AÇIK</small><strong>Rust Academy</strong><em>Güvenli sistemler. Güçlü temeller.</em></span><ArrowUpRight size={19}/></Link>
+    <div className="preview-future"><span className="academy-symbol python-symbol">Py</span><span>Python Academy</span><small>YAKINDA</small></div><div className="preview-future"><span className="academy-symbol javascript-symbol">JS</span><span>JavaScript Academy</span><small>YAKINDA</small></div><div className="preview-bottom"><span><Terminal size={14}/> Öğrenme, ilk kod satırınla başlar.</span><span>↗</span></div>
+   </div>
+  </div><div className="platform-hero-glow"/></section>
+
+  <section className="platform-proof"><div className="shell platform-proof-inner"><div><span className="proof-mark"><BookOpen size={19}/></span><strong>{totalLessons}</strong><span>Rust dersi</span></div><div><span className="proof-mark"><Layers3 size={19}/></span><strong>{courses}</strong><span>öğrenme yolu</span></div><div><span className="proof-mark"><Code2 size={19}/></span><strong>{projects}</strong><span>uygulamalı proje</span></div><p>Tek platform.<br/><b>Öğrenmek için sınırsız merak.</b></p></div></section>
+
+  <section id="akademiler" className="shell platform-section academies-section"><div className="platform-section-head"><div><div className="platform-eyebrow"><span/> AKADEMİLER</div><h2>Bir sonraki becerini seç.</h2><p>Her dil için kendine özgü bir yol. Aynı uygulamalı öğrenme deneyimi.</p></div><span className="catalog-count">01 AÇIK · 03 YOLDA</span></div>
+   <div className="academy-grid"><Link href="/dersler" className="academy-card academy-card-rust"><div className="academy-card-top"><span className="academy-symbol rust-symbol">R</span><span className="academy-status academy-status-live"><i/> ŞİMDİ AÇIK</span></div><div className="academy-card-body"><span className="academy-category">SİSTEM PROGRAMLAMA</span><h3>Rust<br/>Academy<span>.</span></h3><p>Ownership’den async’e, temellerden gerçek web projelerine. Rust’ı yazarak öğren.</p></div><div className="academy-card-foot"><span>{totalLessons} ders · {projects} proje</span><span className="academy-round-arrow"><ArrowUpRight size={19}/></span></div></Link>
+    {futureAcademies.map(academy=><article className={`academy-card academy-card-future academy-card-${academy.tone}`} key={academy.name}><div className="academy-card-top"><span className={`academy-symbol ${academy.tone}-symbol`}>{academy.symbol}</span><span className="academy-status">YAKINDA</span></div><div className="academy-card-body"><span className="academy-category">GELECEK AKADEMİ</span><h3>{academy.name.split(' ')[0]}<br/>Academy<span>.</span></h3><p>{academy.description}</p></div><div className="academy-card-foot"><span>Hazırlık aşamasında</span><span className="future-dot">●</span></div></article>)}</div>
+  </section>
+
+  <section className="platform-method"><div className="shell platform-section"><div className="platform-section-head"><div><div className="platform-eyebrow"><span/> NASIL ÇALIŞIR?</div><h2>Oku. Yaz. Çalıştır. Öğren.</h2><p>İzlemekle kalma; her konuyu kendi kodunla uygula.</p></div></div><div className="method-grid">{steps.map(({number,icon:Icon,title,description})=><div className="method-step" key={number}><span className="method-number">{number}</span><span className="method-icon"><Icon size={21}/></span><h3>{title}</h3><p>{description}</p></div>)}</div></div></section>
+
+  <section className="shell platform-section featured-rust"><div className="featured-copy"><div className="platform-eyebrow"><span/> İLK AKADEMİMİZ</div><h2>Rust öğrenmeye<br/><em>şimdi başla.</em></h2><p>Türkçe derslerde Ownership, Borrowing ve daha fazlasını öğren. Kodunu gerçek Rust derleyicisinde çalıştır, testleri geç ve ilerlemeni kaydet.</p><div className="featured-points"><span><Check size={15}/> Türkçe müfredat</span><span><Check size={15}/> Gerçek Rust çıktısı</span><span><Check size={15}/> Kalıcı ilerleme</span></div><div className="featured-actions"><Link className="button platform-primary" href="/dersler">Rust Academy’ye gir <ArrowRight size={16}/></Link><Link className="featured-link" href="/projeler">Projeleri incele <ArrowUpRight size={15}/></Link></div></div><div className="featured-editor"><div className="featured-editor-top"><span className="featured-editor-icon"><Code2 size={17}/></span><div><strong>İlk kodunu çalıştır</strong><small>Rust Academy · Etkileşimli önizleme</small></div><span className="featured-editor-live"><i/> CANLI EDİTÖR</span></div><CodeEditor starter={demo} compact/><div className="editor-caption"><span><i/> Rust 1.91.1</span><span>MONACO EDITOR</span></div></div></section>
+
+  <section className="shell platform-final"><div className="platform-final-inner"><div><span><Sparkles size={16}/> ÖĞRENME YOLCULUĞUN BAŞLIYOR</span><h2>İlk satırı bugün yaz.</h2><p>Bir Academy ile başla. Gerisini merakın getirsin.</p></div><Link className="button platform-primary" href={lessons[0]?`/dersler/${lessons[0].slug}`:'/dersler'}>İlk derse geç <ArrowRight size={17}/></Link></div></section>
+ </div>
 }

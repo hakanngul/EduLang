@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 
 test('Monaco çalışır ve oyun alanı Rust çıktısı üretir',async({page})=>{
  await page.goto('/')
- await expect(page.getByRole('heading',{name:'Rust’ı kod yazarak öğren.'})).toBeVisible()
+ await expect(page.getByRole('heading',{name:'Bir dil seç. Yeni bir dünya inşa et.'})).toBeVisible()
  await expect(page.locator('.monaco-editor')).toBeVisible({timeout:15000})
  await page.getByRole('button',{name:'Çalıştır'}).click()
  await expect(page.getByRole('status')).toContainText('Merhaba, Rust!',{timeout:20000})

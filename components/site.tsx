@@ -1,13 +1,13 @@
 import Link from 'next/link'
-import { ArrowUpRight, BookOpen, Code2, Github, LayoutDashboard, Search, Terminal } from 'lucide-react'
+import { ArrowUpRight, BookOpen, Github, LayoutDashboard, Search, Terminal } from 'lucide-react'
 import { currentUser } from '@/lib/auth'
 export function Brand(){
- return <Link href="/" className="brand" aria-label="Rust Academy ana sayfa"><span className="brand-icon"><Terminal size={19} strokeWidth={2.7}/></span><span>rust<span className="brand-muted">academy</span><b>.</b></span></Link>
+ return <Link href="/" className="brand" aria-label="EduLang ana sayfa"><span className="brand-icon"><Terminal size={19} strokeWidth={2.7}/></span><span>edu<span className="brand-muted">lang</span><b>.</b></span></Link>
 }
 export async function Header(){
  const user = await currentUser()
- return <header className="site-header"><div className="shell header-inner"><Brand/><nav aria-label="Ana menü"><Link href="/dersler"><BookOpen size={15}/> Dersler</Link><Link href="/ara"><Search size={15}/> Ara</Link><Link href="/projeler">Projeler</Link><Link href="/oyun-alani"><Code2 size={16}/> Oyun Alanı</Link><Link href="/kaynaklar">Kaynaklar</Link></nav><div className="header-actions">{user?<>{user.role==='ADMIN'&&<Link href="/yonetim" className="login-link">Yönetim</Link>}<Link href="/panel" className="button button-outline"><LayoutDashboard size={15}/> Panelim</Link></>:<><Link className="login-link" href="/giris">Giriş Yap</Link><Link className="button button-primary header-cta" href="/kayit">Başla <ArrowUpRight size={14}/></Link></>}</div></div></header>
+ return <header className="site-header"><div className="shell header-inner"><Brand/><nav aria-label="Ana menü"><Link href="/#akademiler">Akademiler</Link><Link href="/dersler"><BookOpen size={15}/> Rust Academy</Link><Link href="/projeler">Projeler</Link><Link href="/ara"><Search size={15}/> Ara</Link><Link href="/kaynaklar">Kaynaklar</Link></nav><div className="header-actions">{user?<>{user.role==='ADMIN'&&<Link href="/yonetim" className="login-link">Yönetim</Link>}<Link href="/panel" className="button button-outline"><LayoutDashboard size={15}/> Panelim</Link></>:<><Link className="login-link" href="/giris">Giriş Yap</Link><Link className="button button-primary header-cta" href="/kayit">Başla <ArrowUpRight size={14}/></Link></>}</div></div></header>
 }
 export function Footer(){
- return <footer className="site-footer"><div className="shell footer-inner"><Brand/><span>Rust öğrenen geliştiriciler için.</span><a href="https://github.com/rust-lang/rust" target="_blank" rel="noreferrer"><Github size={17}/> Rust GitHub <ArrowUpRight size={13}/></a></div></footer>
+ return <footer className="site-footer"><div className="shell footer-inner"><Brand/><span>Merak eden, yazan ve öğrenen herkes için.</span><a href="https://github.com/hakanngul/EduLang" target="_blank" rel="noreferrer"><Github size={17}/> GitHub <ArrowUpRight size={13}/></a></div></footer>
 }
