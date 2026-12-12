@@ -1,6 +1,6 @@
 # EduLang
 
-EduLang, programlama dilleri için Türkçe ve uygulamalı akademiler sunan bir platformdur. Rust Academy ve Go Academy canlıdır. Go Academy; Go Temelleri, Orta Seviye Go ve Gin, Echo, Chi, Fiber yollarında veritabanından yüklenen 62 uygulamalı ders sunar. Her framework yolu giriş, orta ve ileri seviye modüllerinde dokuz ders içerir. Derslerde Monaco editörü, resmî Go Playground üzerinden gerçek çalıştırma, gizli testler ve kaydedilen ilerleme vardır. Python ve JavaScript akademileri hazırlık aşamasındadır.
+EduLang, programlama dilleri için Türkçe ve uygulamalı akademiler sunan bir platformdur. Rust Academy ve Go Academy canlıdır. Go Academy; Go Temelleri, Orta Seviye Go ve Gin, Echo, Chi, Fiber yollarında veritabanından yüklenen 78 uygulamalı ders sunar. Her framework yolu giriş, orta ve ileri seviye modüllerinde dokuz ders içerir. Derslerde Monaco editörü, resmî Go Playground üzerinden gerçek çalıştırma, gizli testler ve kaydedilen ilerleme vardır. Python ve JavaScript akademileri hazırlık aşamasındadır.
 
 ## Yerel geliştirme
 
@@ -38,7 +38,7 @@ Testler çalışan uygulama, PostgreSQL ve Rust çalıştırıcısını kullanı
 - **Çalıştırma.** Uygulama, Rust kaynak kodunu özel HTTP çalıştırıcısına gönderir. Çalıştırıcı her istek için ağ erişimi olmayan, yetkileri kaldırılmış ve salt okunur kök dosya sistemi olan geçici bir Docker konteyneri oluşturur. CPU, bellek, işlem sayısı, dosya boyutu, çalışma süresi ve çıktı sınırları uygulanır. API, değerlendirme için beklenen çıktıyı kendi tarafında karşılaştırır.
 - **İlerleme.** Başarılı test sonucu, tamamlanma ve XP kaydını tek veritabanı işleminde oluşturur. Benzersiz kayıt anahtarları tekrar XP kazanımını engeller. Seri, İstanbul saatine göre ders tamamlanan günlerden hesaplanır.
 - **Öğrenme araçları.** Hızlı başvuru, arama, Ownership görselleştirmesi ve sunucuda değerlendirilen tekrar soruları vardır. Yanlış yanıtlanan kavramlar daha erken geri gelir. Derleyici çıktısı özgün biçiminde gösterilir; kural tabanlı kod rehberi kademeli Türkçe ipuçları verir.
-- **Projeler.** Dört proje, otomatik test edilen ders adımlarına bağlanır. Tamamlanma sunucudaki ders ilerlemesinden hesaplanır. Axum, Actix Web ve Rocket Cargo projeleri indirilebilir ve yerel entegrasyon testleri içerir.
+- **Projeler.** Beş proje, otomatik test edilen ders adımlarına bağlanır. Tamamlanma sunucudaki ders ilerlemesinden hesaplanır. Axum, Actix Web ve Rocket Cargo projeleri indirilebilir ve yerel entegrasyon testleri içerir.
 - **Topluluk ve yönetim.** Haftalık hedef, başarımlar ve yalnızca açıkça katılmayı seçen hesapları gösteren liderlik tablosu vardır. Yönetici rolü, mevcut kursları, dersleri, başvuru maddelerini ve kaynakları düzenleyebilir.
 
 ## Dağıtım
@@ -105,3 +105,12 @@ Yeni dersleri ekleyen şema değişikliğini `npx prisma migrate deploy` ile uyg
 Go içeriği `prisma/go-course.mjs` ve `prisma/go-frameworks.mjs` dosyalarında tutulur, `npm run seed` ile PostgreSQL'e aktarılır. Şema değişikliği `npx prisma migrate deploy` ile uygulanır.
 
 Ana sayfadaki akademi vitrini, veritabanında etkin dili bulunan ve `components/academy-showcase.tsx` içinde tanımlı akademileri gösterir. Yeni akademi açıldığında Türkçe tanıtım metni ve çalışır kod örneği aynı yapılandırmaya eklenir; oklar, sekmeler ve görünürken otomatik geçiş yeni slaytı da kapsar.
+
+
+## Genişletilen dil müfredatı
+
+Rust orta seviye yolu akıllı pointer ve thread konularıyla 12 derse çıktı. Yeni **İleri Seviye Rust** yolu dokuz derste trait objects, makrolar, `Pin`, `unsafe`, FFI, performans ve hata mimarisini uygular. Bu dersler `prisma/rust-gap.mjs` içinden veritabanına yüklenir; örnek, başlangıç kodu ve referans çözümler `node --env-file=.env scripts/check-fundamentals.mjs --gap` ile doğrulanır.
+
+Go Temelleri 21, Orta Seviye Go 14 ve yeni İleri Seviye Go 7 ders içerir. `defer`, `panic/recover`, type switch, embedding, `io.Reader`/`Writer`, dosya I/O, gerçek `net/http` handler testi, HTTP client ve eşzamanlılık konuları `prisma/go-gap.mjs` içinden yüklenir. Go çözümlerinin saklı vakalarını `node --use-env-proxy scripts/check-go-curriculum.mjs --all` ile resmî Go Playground üzerinden doğrula; proxy gerekmeyen ortamda `node scripts/check-go-curriculum.mjs --all` kullan.
+
+`projects/go-notes/` standart kütüphaneyle çalışan çok dosyalı Go CLI örneğidir. Kaynak ZIP’i proje sayfasından indirilebilir. Yerelde `go test ./...` ve `go test -race ./...` ile sınanır. Bu ortamda Go araç zinciri kurulu olmadığından proje akışı resmî Go Playground’da çok dosyalı kaynak olarak çalıştırıldı; yerel test paketi burada yürütülmedi.

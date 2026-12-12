@@ -30,6 +30,11 @@ if (process.argv.includes('--ui')) {
  lessons = [...tauriLessons, ...dioxusLessons]
 }
 
+if (process.argv.includes('--gap')) {
+ const {rustGapLessons} = await import('../prisma/rust-gap.mjs')
+ lessons = rustGapLessons
+}
+
 for (const lesson of lessons) {
  const {profile}=lesson.tests
  const example=await run(lesson.example,profile)

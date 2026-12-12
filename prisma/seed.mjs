@@ -10,6 +10,8 @@ import { reviewQuestions } from './review-questions.mjs';
 import { PrismaClient } from '@prisma/client';
 import { goCourses, goLessons } from './go-course.mjs';
 import { goFrameworkCourses, goFrameworkLessons } from './go-frameworks.mjs';
+import { goGapModules, goGapCourses, goGapLessons } from './go-gap.mjs';
+import { rustGapModules, rustGapCourses, rustGapLessons } from './rust-gap.mjs';
 const db = new PrismaClient();
 const lessons = [
  ['merhaba-cargo','Kurulum ve Cargo','İlk Rust programını oluştur, derle ve çalıştır.',12,'cargo-lesson','Cargo, Rust projelerini oluşturur ve bağımlılıkları yönetir. rustup ile kararlı araç zincirini kurduktan sonra cargo new merhaba komutu, Cargo.toml ve src/main.rs içeren bir proje oluşturur. Proje dizininde cargo run, programı derleyip çalıştırır. Programın giriş noktası main fonksiyonudur.', ['Cargo projesinin yapısını tanı','println! ile terminale çıktı yaz'], 'fn main() {\n    println!("Merhaba, Rust!");\n}', 'selamla fonksiyonunu, verilen ismi kullanarak “Merhaba, Ada!” biçiminde bir String döndürecek şekilde tamamla.', 'fn selamla(isim: &str) -> String {\n    todo!()\n}\n\nfn main() {\n    println!("{}", selamla("Ada"));\n}', ['format! bir metni terminale yazmak yerine String olarak üretir.'], 'format!("Merhaba, {}!", isim) ifadesini fonksiyonun sonuna noktalı virgül eklemeden yaz.', 'selamla', ['"Ada"','"Deniz"','"İpek"'], ['Merhaba, Ada!','Merhaba, Deniz!','Merhaba, İpek!']],
@@ -29,15 +31,19 @@ const foundationNotes = {
 };
 const anchors = { 'cargo-lesson':'ch01-03-hello-cargo', variables:'ch03-01-variables-and-mutability', functions:'ch03-03-how-functions-work', flow:'ch03-05-control-flow', ownership:'ch04-01-what-is-ownership', borrowing:'ch04-02-references-and-borrowing' };
 try {
- for (const course of [...goCourses,...goFrameworkCourses]) {
+ for (const course of [...goCourses,...goGapCourses,...goFrameworkCourses]) {
    await db.course.upsert({where:{id:course.id},create:{id:course.id,title:course.title,description:course.description,language:'go'},update:{title:course.title,description:course.description,language:'go'}});
    for (const [index,[id,title]] of course.modules.entries()) {
      const data={courseId:course.id,title,position:index+1};
      await db.module.upsert({where:{id},create:{id,...data},update:data});
    }
  }
+ for(const module of goGapModules){
+   const data={courseId:module.courseId,title:module.title,position:module.position};
+   await db.module.upsert({where:{id:module.id},create:{id:module.id,...data},update:data});
+ }
  const goPositions=new Map();
- for (const {slug,sources,tests,...fields} of [...goLessons,...goFrameworkLessons]) {
+ for (const {slug,sources,tests,...fields} of [...goLessons,...goGapLessons,...goFrameworkLessons]) {
    const position=(goPositions.get(fields.moduleId)??0)+1;
    goPositions.set(fields.moduleId,position);
    const data={...fields,position,tests:JSON.stringify(tests)};
@@ -63,22 +69,26 @@ try {
    const data = {courseId:'temeller',title,position:index+2};
    await db.module.upsert({where:{id},update:data,create:{id,...data}});
  }
- for (const {id,title,description,modules} of [...pathways, actixCourse, rocketCourse, tauriCourse, dioxusCourse]) {
+ for (const {id,title,description,modules} of [...pathways, ...rustGapCourses, actixCourse, rocketCourse, tauriCourse, dioxusCourse]) {
    await db.course.upsert({where:{id},update:{title,description},create:{id,title,description}});
    for (const [index,[moduleId,moduleTitle]] of modules.entries()) {
      const data={courseId:id,title:moduleTitle,position:index+1};
      await db.module.upsert({where:{id:moduleId},update:data,create:{id:moduleId,...data}});
    }
  }
+ for(const [id,title,courseId,position] of rustGapModules){
+   const data={courseId,title,position};
+   await db.module.upsert({where:{id},create:{id,...data},update:data});
+ }
  const positions = new Map();
- for (const {slug,sources,reference,tests,...fields} of [...fundamentals, ...nextLessons, ...actixLessons, ...rocketLessons, ...tauriLessons, ...dioxusLessons]) {
+ for (const {slug,sources,reference,tests,...fields} of [...fundamentals, ...nextLessons, ...rustGapLessons, ...actixLessons, ...rocketLessons, ...tauriLessons, ...dioxusLessons]) {
    const position = (positions.get(fields.moduleId) ?? 0) + 1;
    positions.set(fields.moduleId,position);
    const data = {...fields,position,solution:`${fields.solution}\n\n\`\`\`rust\n${reference}\n\`\`\``,tests:JSON.stringify(tests)};
    await db.lesson.upsert({where:{slug},update:data,create:{slug,...data}});
    for (const [index,[title,url,edition]] of sources.entries()) {
      const id = `${slug}-${index+1}`;
-     const data = {lessonId:slug,title,url,edition,verifiedAt:new Date('2026-12-11')};
+     const data = {lessonId:slug,title,url,edition,verifiedAt:new Date(edition.includes('12.12.2026')?'2026-12-12':'2026-12-11')};
      await db.documentationSource.upsert({where:{id},update:data,create:{id,...data}});
    }
  }
@@ -118,7 +128,7 @@ try {
  const adminEmail=process.env.ACADEMY_ADMIN_EMAIL?.trim().toLowerCase();
  if(adminEmail) await db.user.updateMany({where:{email:adminEmail},data:{role:'ADMIN'}});
  for (const project of [
-   {slug:'go-not-defteri',courseId:'go-temeller',title:'Go Not Defteri CLI',description:'Komut ayrıştırma, satır verisi ve birim testleriyle küçük bir terminal aracı geliştir.',archive:null,steps:['go-testler','go-cli-komutlar','go-cli-kayit']},
+   {slug:'go-not-defteri',courseId:'go-temeller',title:'Go Not Defteri CLI',description:'Komut ayrıştırma, JSON dosya kalıcılığı ve birim testleriyle çalışan bir terminal aracı geliştir.',archive:'go-notes',steps:['go-testler','go-cli-komutlar','go-cli-kayit','go-dosya-io']},
    {slug:'todo-cli',courseId:'temeller',title:'Todo CLI',description:'Komut ayrıştırma, dosya kalıcılığı ve uçtan uca komut akışını üç aşamada kur.',archive:null,steps:['todo-cli-komutlar','todo-cli-dosya','todo-cli-bitirme']},
    {slug:'axum-todo',courseId:'axum-todo',title:'Axum Todo API',description:'HTTP rotalarından PostgreSQL ve üretim davranışlarına ilerleyen API çalışması.',archive:'todo-api',steps:['axum-yonlendirme','axum-todo-http','axum-todo-postgres','axum-http-entegrasyon','axum-auth-middleware']},
    {slug:'actix-otel',courseId:'actix-otel',title:'Actix Web Otel Rezervasyonu',description:'Tarih doğrulama, çakışma denetimi, iptal ve eşzamanlı rezervasyonları uygula.',archive:'actix-hotel',steps:['actix-otel-rotalar','actix-otel-tarihler','actix-otel-cakisma','actix-otel-iptal','actix-otel-yaris']},

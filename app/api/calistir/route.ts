@@ -20,8 +20,8 @@ export async function POST(req: Request) {
  const {code,test,lesson} = parsed.data
  const user = await currentUser()
  if (!await rateLimit('run',user?.id || clientKey(req),user?25:12,60)) return Response.json({error:'Çalıştırma sınırına ulaştın. Bir dakika sonra tekrar dene.'},{status:429})
- const row = lesson ? await db.lesson.findUnique({where:{slug:lesson}}) : null
- if ((test || lesson) && !row) return Response.json({error:'Ders bulunamadı.'},{status:404})
+ const row = lesson ? await db.lesson.findUnique({where:{slug:lesson},include:{module:{include:{course:true}}}}) : null
+ if ((test || lesson) && (!row || row.module.course.language !== 'rust')) return Response.json({error:'Rust dersi bulunamadı.'},{status:404})
  const config = row ? JSON.parse(row.tests) as {fn:string,args:string[],expected:string[],profile?:'async'} : null
  const suite = test ? config : null
  const source = suite ? `mod ogrenci {

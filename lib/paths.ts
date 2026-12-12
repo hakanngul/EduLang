@@ -1,4 +1,4 @@
-export const pathIds = ['temeller', 'orta-seviye', 'axum-todo', 'actix-otel', 'rocket-kutuphane', 'tauri', 'dioxus'] as const
+export const pathIds = ['temeller', 'orta-seviye', 'ileri-seviye', 'axum-todo', 'actix-otel', 'rocket-kutuphane', 'tauri', 'dioxus'] as const
 export type PathId = typeof pathIds[number]
 
 export function selectedPath(value: unknown): PathId {

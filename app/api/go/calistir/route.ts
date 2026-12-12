@@ -21,7 +21,7 @@ export async function POST(req:Request){
  const suite=test&&row?JSON.parse(row.tests) as Suite:null
  if(suite&&(!Array.isArray(suite.args)||suite.args.length>8||suite.args.length!==suite.expected.length))return Response.json({error:'Ders testleri yapılandırılmamış.'},{status:500})
  const marker=`EDULANG_${randomBytes(12).toString('hex')}`
- const source=suite?`${code}\nfunc init(){\n${suite.args.map((args,index)=>`println("${marker}:${index}", ${suite.fn}(${args}))`).join('\n')}\n}`:code
+ const source=suite?`${code}\nfunc init(){\n${suite.args.map((args,index)=>`println("${marker}:${index}:START")\nprintln(${suite.fn}(${args}))\nprintln("${marker}:${index}:END")`).join('\n')}\n}`:code
  const body=new URLSearchParams({version:'2',body:source,withVet:'true'})
  let result:PlaygroundResponse
  try{
@@ -33,8 +33,15 @@ export async function POST(req:Request){
  const stdout=events.filter(event=>event.Kind==='stdout').map(event=>event.Message).join('').slice(0,32000)
  const stderr=events.filter(event=>event.Kind==='stderr').map(event=>event.Message).join('').slice(0,32000)
  const errors=typeof result.Errors==='string'?result.Errors.slice(0,32000):''
- const markers=stderr.split(/\r?\n/).filter(line=>line.startsWith(marker+':'))
- const values=suite?suite.args.map((_,index)=>markers.find(line=>line.startsWith(`${marker}:${index} `))?.slice(`${marker}:${index} `.length)):[]
+ const normalizedStderr=stderr.replace(/\r\n/g,'\n')
+ const values=suite?suite.args.map((_,index)=>{
+  const start=`${marker}:${index}:START\n`
+  const end=`\n${marker}:${index}:END`
+  const from=normalizedStderr.indexOf(start)
+  if(from<0)return undefined
+  const until=normalizedStderr.indexOf(end,from+start.length)
+  return until<0?undefined:normalizedStderr.slice(from+start.length,until)
+ }):[]
  const passed=suite?result.Status===0&&!errors&&values.every((value,index)=>value===suite.expected[index]):undefined
  if(row&&user&&suite){
   await db.$transaction(async tx=>{
@@ -46,7 +53,7 @@ export async function POST(req:Request){
    }
   })
  }
- const cleanStderr=stderr.split(/\r?\n/).filter(line=>!line.startsWith(marker+':')).join('\n').trim()
+ const cleanStderr=suite?normalizedStderr.replace(new RegExp(`${marker}:\\d+:START\\n[\\s\\S]*?\\n${marker}:\\d+:END\\n?`,'g'),'').trim():stderr.trim()
  const diagnostics=[errors,cleanStderr].filter(Boolean).join('\n').slice(0,32000)
  const tips: string[]=[]
  if(/undefined:/.test(diagnostics))tips.push('Tanımlanmamış adı, büyük ve küçük harfleri ve gerekli import satırlarını kontrol et.')

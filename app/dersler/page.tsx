@@ -31,7 +31,8 @@ export default async function LessonsPage({searchParams}:{searchParams:Promise<{
   <h1>{course?.title}</h1>
   <p className="page-lead">{course?.description}</p>
   {id==='orta-seviye'&&<p className="small curriculum-total">Önce <Link href="/dersler/todo-cli-bitirme">Todo CLI bitirme projesini</Link> çözüme bakmadan tamamla.</p>}
-  {id==='axum-todo'&&<p className="small curriculum-total">Bu yoldan önce <Link href={pathHref('/dersler','orta-seviye')}>Orta Seviye Rust ve Async</Link> yolundaki Tokio konularını uygula.</p>}
+  {id==='ileri-seviye'&&<p className="small curriculum-total">Bu yola geçmeden önce <Link href={pathHref('/dersler','orta-seviye')}>Orta Seviye Rust ve Async</Link> alıştırmalarını tamamlamanı öneririz.</p>}
+  {id==='axum-todo'&&<p className="small curriculum-total">Bu yoldan önce <Link href={pathHref('/dersler','orta-seviye')}>Orta Seviye Rust ve Async</Link> yolundaki Tokio konularını ve <Link href={pathHref('/dersler','ileri-seviye')}>İleri Seviye Rust</Link> yolunu uygula.</p>}
   {project?.localFramework&&<p className="small curriculum-total">Tarayıcıda iş kurallarını çalıştır. HTTP rotalarını yerelde denemek için <a href={`/projeler/${project.archive}.zip`} download>Cargo projesini indir</a>.</p>}
   {localTutorials[id]&&<p className="small curriculum-total">{localTutorials[id]} örneklerini yerelde, bağımsız Rust alıştırmalarını ders editöründe çalıştır.</p>}
   <p className="small curriculum-total">{modules.length} modül · {lessons.length} ders · {lessons.reduce((sum, lesson) => sum + lesson.minutes, 0)} dakika</p>

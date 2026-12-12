@@ -21,7 +21,7 @@ export default async function LessonPage({params}:{params:Promise<{slug:string}>
  const project=isGo?undefined:courseProjects[selectedPath(courseId)]
  const framework=isGo?lesson.module.course.title:localTutorials[selectedPath(courseId)]
  const goIndex=goPathOrder.indexOf(courseId as typeof goPathOrder[number])
- const followingCourse=isGo?(goIndex>=0?goPathOrder[goIndex+1]??null:null):courseId==='temeller'?'orta-seviye':courseId==='orta-seviye'?'axum-todo':null
+ const followingCourse=isGo?(goIndex>=0?goPathOrder[goIndex+1]??null:null):courseId==='temeller'?'orta-seviye':courseId==='orta-seviye'?'ileri-seviye':courseId==='ileri-seviye'?'axum-todo':null
  const index=all.findIndex(l=>l.slug===slug)
  const next=index>=0?all[index+1]:undefined
  const [solutionText,solutionCode]=lesson.solution.split(isGo?'\n\n```go\n':'\n\n```rust\n')
