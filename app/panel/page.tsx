@@ -7,11 +7,13 @@ import { pathHref, selectedPath } from '@/lib/paths'
 import { currentUser } from '@/lib/auth'
 import { courseLessons,db } from '@/lib/db'
 import { LearningSettings } from '@/components/learning-settings'
+import { orderGoPaths } from '@/lib/go-paths'
 export const metadata={title:'Öğrenme paneli'}
 export default async function Dashboard({searchParams}:{searchParams:Promise<{yol?:string}>}){
  const requested=(await searchParams).yol
  const goCourses=await db.course.findMany({where:{language:'go'},select:{id:true,title:true},orderBy:{id:'asc'}})
- const id=goCourses.some(course=>course.id===requested)?requested!:selectedPath(requested)
+ const orderedGoCourses=orderGoPaths(goCourses)
+ const id=orderedGoCourses.some(course=>course.id===requested)?requested!:selectedPath(requested)
  const isGo=goCourses.some(course=>course.id===id)
  const user=await currentUser()
  if(!user) redirect('/giris')
@@ -34,7 +36,7 @@ export default async function Dashboard({searchParams}:{searchParams:Promise<{yo
  const next=lessons.find(lesson=>!done.has(lesson.slug))
  const percent=lessons.length?Math.round(done.size*100/lessons.length):0
  return <div className={`shell interior dashboard${isGo?" go-surface":""}`}><div className="section-top"><div><div className="eyebrow section-label"><span/> ÖĞRENME PANELİ</div><h1>Merhaba, {user.name}.</h1><p className="page-lead">{isGo?'Go':'Rust'} yolculuğuna kaldığın yerden devam et.</p></div><SignOut/></div>
- {isGo?<nav className="go-tabs" aria-label="Go öğrenme yolları">{goCourses.map(course=><Link key={course.id} href={`/panel?yol=${course.id}`} aria-current={id===course.id?'page':undefined}>{course.title}</Link>)}<Link href="/panel">Rust yolları</Link></nav>:<><PathNavigation active={selectedPath(requested)} base="/panel"/><p className="small"><Link href="/panel?yol=go-temeller">Go Academy ilerlemeni gör →</Link></p></>}
+ {isGo?<nav className="go-tabs" aria-label="Go öğrenme yolları">{orderedGoCourses.map(course=><Link key={course.id} href={`/panel?yol=${course.id}`} aria-current={id===course.id?'page':undefined}>{course.title}</Link>)}<Link href="/panel">Rust yolları</Link></nav>:<><PathNavigation active={selectedPath(requested)} base="/panel"/><p className="small"><Link href="/panel?yol=go-temeller">Go Academy ilerlemeni gör →</Link></p></>}
  <div className="stat-grid">{[{icon:BookOpen,label:'Tamamlanan ders',value:`${done.size}/${lessons.length}`},{icon:Zap,label:'Toplam XP',value:score},{icon:Award,label:'Seviye',value:1+Math.floor(score/100)},{icon:Flame,label:'Günlük seri',value:`${streak} gün`}].map(({icon:Icon,label,value})=><div className="stat" key={label}><Icon size={19}/><small>{label}</small><strong>{value}</strong></div>)}</div>
  <div className="course-panel dashboard-course"><div className="section-top"><div><h2>Tekrar kuyruğu</h2><p>{reviewCount} kayıtlı kavram · {dueCount} tekrara hazır</p></div><Link href="/tekrar" className="button button-outline">Tekrara geç <ArrowRight size={17}/></Link></div></div>
  <div className="course-panel dashboard-course"><div className="section-top"><div><h2>Haftalık hedef</h2><p>Bu hafta {weeklyCompleted}/{user.weeklyGoal} ders tamamlandı.</p></div><Link href="/liderlik" className="button button-outline">Liderlik tablosu <ArrowRight size={17}/></Link></div><progress max={user.weeklyGoal} value={Math.min(weeklyCompleted,user.weeklyGoal)} aria-label="Haftalık öğrenme hedefi"/><LearningSettings goal={user.weeklyGoal} visible={user.leaderboardVisible}/></div>

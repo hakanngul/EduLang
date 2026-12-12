@@ -1,6 +1,6 @@
 # EduLang
 
-EduLang, programlama dilleri için Türkçe ve uygulamalı akademiler sunan bir platformdur. Rust Academy ve Go Academy canlıdır. Go Academy; Go Temelleri, Orta Seviye Go ve Gin, Echo, Chi, Fiber yollarında veritabanından yüklenen 38 uygulamalı ders sunar. Derslerde Monaco editörü, resmî Go Playground üzerinden gerçek çalıştırma, gizli testler ve kaydedilen ilerleme vardır. Python ve JavaScript akademileri hazırlık aşamasındadır.
+EduLang, programlama dilleri için Türkçe ve uygulamalı akademiler sunan bir platformdur. Rust Academy ve Go Academy canlıdır. Go Academy; Go Temelleri, Orta Seviye Go ve Gin, Echo, Chi, Fiber yollarında veritabanından yüklenen 62 uygulamalı ders sunar. Her framework yolu giriş, orta ve ileri seviye modüllerinde dokuz ders içerir. Derslerde Monaco editörü, resmî Go Playground üzerinden gerçek çalıştırma, gizli testler ve kaydedilen ilerleme vardır. Python ve JavaScript akademileri hazırlık aşamasındadır.
 
 ## Yerel geliştirme
 
