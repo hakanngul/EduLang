@@ -103,3 +103,5 @@ Yeni dersleri ekleyen şema değişikliğini `npx prisma migrate deploy` ile uyg
 `/go` giriş sayfası, `/go/dersler` öğrenme yolları ve `/go/oyun-alani` serbest editördür. Go kodu uygulama sunucusunda çalışmaz; API, kodu resmî Go Playground hizmetine gönderir. Bu yüzden özel veri veya anahtar yazılmamalıdır. Testler sunucuda eklenir ve sonuçlar sunucuda değerlendirilir. Go Playground dış hizmetine erişilemezse çalıştırma geçici olarak kullanılamaz. Framework örnekleri yerel `go.mod` projesi gerektirir; tarayıcıdaki alıştırmalar standart Go ile iş kurallarını uygular. Derslerin kaynak sürümleri ve son doğrulama tarihleri her dersin altında kayıtlıdır.
 
 Go içeriği `prisma/go-course.mjs` ve `prisma/go-frameworks.mjs` dosyalarında tutulur, `npm run seed` ile PostgreSQL'e aktarılır. Şema değişikliği `npx prisma migrate deploy` ile uygulanır.
+
+Ana sayfadaki akademi vitrini, veritabanında etkin dili bulunan ve `components/academy-showcase.tsx` içinde tanımlı akademileri gösterir. Yeni akademi açıldığında Türkçe tanıtım metni ve çalışır kod örneği aynı yapılandırmaya eklenir; oklar, sekmeler ve görünürken otomatik geçiş yeni slaytı da kapsar.

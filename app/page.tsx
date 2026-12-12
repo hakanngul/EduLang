@@ -1,9 +1,8 @@
 import Link from 'next/link'
-import { ArrowRight, ArrowUpRight, BookOpen, Check, ChevronRight, Code2, Compass, Layers3, Sparkles, Terminal, Trophy } from 'lucide-react'
-import { CodeEditor } from '@/components/editor'
+import { ArrowRight, ArrowUpRight, BookOpen, ChevronRight, Code2, Compass, Layers3, Sparkles, Terminal, Trophy } from 'lucide-react'
+import { AcademyShowcase } from '@/components/academy-showcase'
 import { courseLessons, db } from '@/lib/db'
 
-const demo = 'fn main() {\n    let dil = "Rust";\n    let hedef = "öğrenmek";\n\n    println!("Merhaba, {dil}! 🦀");\n    println!("Bugünkü hedef: {hedef}.");\n}'
 const futureAcademies = [
  {name:'Python Academy',symbol:'Py',description:'Temel sözdiziminden veri ve otomasyona uzanan uygulamalı yol.',tone:'python'},
  {name:'JavaScript Academy',symbol:'JS',description:'Web’in dilini tarayıcıda yazarak ve deneyerek öğren.',tone:'javascript'},
@@ -15,12 +14,13 @@ const steps = [
 ]
 
 export default async function Home(){
- const [lessons,totalLessons,courses,projects,goLessons] = await Promise.all([
+ const [lessons,totalLessons,courses,projects,goLessons,academyLanguages] = await Promise.all([
   courseLessons(),
   db.lesson.count(),
   db.course.count(),
   db.project.count(),
   db.lesson.count({where:{module:{course:{language:'go'}}}}),
+  db.course.findMany({select:{language:true},distinct:['language']}),
  ])
  return <div className="platform-home">
   <section className="platform-hero"><div className="shell platform-hero-grid">
@@ -46,7 +46,7 @@ export default async function Home(){
 
   <section className="platform-method"><div className="shell platform-section"><div className="platform-section-head"><div><div className="platform-eyebrow"><span/> NASIL ÇALIŞIR?</div><h2>Oku. Yaz. Çalıştır. Öğren.</h2><p>İzlemekle kalma; her konuyu kendi kodunla uygula.</p></div></div><div className="method-grid">{steps.map(({number,icon:Icon,title,description})=><div className="method-step" key={number}><span className="method-number">{number}</span><span className="method-icon"><Icon size={21}/></span><h3>{title}</h3><p>{description}</p></div>)}</div></div></section>
 
-  <section className="shell platform-section featured-rust"><div className="featured-copy"><div className="platform-eyebrow"><span/> İLK AKADEMİMİZ</div><h2>Rust öğrenmeye<br/><em>şimdi başla.</em></h2><p>Türkçe derslerde Ownership, Borrowing ve daha fazlasını öğren. Kodunu gerçek Rust derleyicisinde çalıştır, testleri geç ve ilerlemeni kaydet.</p><div className="featured-points"><span><Check size={15}/> Türkçe müfredat</span><span><Check size={15}/> Gerçek Rust çıktısı</span><span><Check size={15}/> Kalıcı ilerleme</span></div><div className="featured-actions"><Link className="button platform-primary" href="/dersler">Rust Academy’ye gir <ArrowRight size={16}/></Link><Link className="featured-link" href="/projeler">Projeleri incele <ArrowUpRight size={15}/></Link></div></div><div className="featured-editor"><div className="featured-editor-top"><span className="featured-editor-icon"><Code2 size={17}/></span><div><strong>İlk kodunu çalıştır</strong><small>Rust Academy · Etkileşimli önizleme</small></div><span className="featured-editor-live"><i/> CANLI EDİTÖR</span></div><CodeEditor starter={demo} compact/><div className="editor-caption"><span><i/> Rust 1.91.1</span><span>MONACO EDITOR</span></div></div></section>
+  <AcademyShowcase availableLanguages={academyLanguages.map(course=>course.language)}/>
 
   <section className="shell platform-final"><div className="platform-final-inner"><div><span><Sparkles size={16}/> ÖĞRENME YOLCULUĞUN BAŞLIYOR</span><h2>İlk satırı bugün yaz.</h2><p>Bir Academy ile başla. Gerisini merakın getirsin.</p></div><Link className="button platform-primary" href={lessons[0]?`/dersler/${lessons[0].slug}`:'/dersler'}>İlk derse geç <ArrowRight size={17}/></Link></div></section>
  </div>
