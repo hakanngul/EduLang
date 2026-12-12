@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowRight, ArrowUpRight, BookOpen, ChevronRight, Code2, Compass, Layers3, Sparkles, Terminal, Trophy } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, BookOpen, ChevronRight, Code2, Compass, Gamepad2, Layers3, Sparkles, Terminal, Trophy } from 'lucide-react'
 import { AcademyShowcase } from '@/components/academy-showcase'
 import { courseLessons, db } from '@/lib/db'
 
@@ -14,7 +14,7 @@ const steps = [
 ]
 
 export default async function Home(){
- const [lessons,totalLessons,courses,projects,goLessons,academyLanguages,rustLessons,rustProjects] = await Promise.all([
+ const [lessons,totalLessons,courses,projects,goLessons,academyLanguages,rustLessons,rustProjects,gameCount] = await Promise.all([
   courseLessons(),
   db.lesson.count(),
   db.course.count(),
@@ -23,6 +23,7 @@ export default async function Home(){
   db.course.findMany({select:{language:true},distinct:['language']}),
   db.lesson.count({where:{module:{course:{language:'rust'}}}}),
   db.project.count({where:{course:{language:'rust'}}}),
+  db.gameChallenge.count(),
  ])
  return <div className="platform-home">
   <section className="platform-hero"><div className="shell platform-hero-grid">
@@ -47,6 +48,8 @@ export default async function Home(){
   </section>
 
   <section className="platform-method"><div className="shell platform-section"><div className="platform-section-head"><div><div className="platform-eyebrow"><span/> NASIL ÇALIŞIR?</div><h2>Oku. Yaz. Çalıştır. Öğren.</h2><p>İzlemekle kalma; her konuyu kendi kodunla uygula.</p></div></div><div className="method-grid">{steps.map(({number,icon:Icon,title,description})=><div className="method-step" key={number}><span className="method-number">{number}</span><span className="method-icon"><Icon size={21}/></span><h3>{title}</h3><p>{description}</p></div>)}</div></div></section>
+
+  <section className="shell platform-games"><div className="platform-games-copy"><span><Gamepad2 size={16}/> MİNİ OYUNLAR</span><h2>Kodunla bir tur oyna.</h2><p>Çıktıyı tahmin et, derleyici hatasını bul ve ownership yolunu çöz. {gameCount} kısa görevde öğrendiklerini pekiştir.</p></div><Link href="/oyunlar" className="button platform-primary">Oyunları keşfet <ArrowRight size={16}/></Link></section>
 
   <AcademyShowcase availableLanguages={academyLanguages.map(course=>course.language)}/>
 

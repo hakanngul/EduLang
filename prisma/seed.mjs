@@ -8,6 +8,7 @@ import { ecosystem } from './ecosystem.mjs';
 import { references } from './reference.mjs';
 import { reviewQuestions } from './review-questions.mjs';
 import { PrismaClient } from '@prisma/client';
+import { games } from './games.mjs';
 import { goCourses, goLessons } from './go-course.mjs';
 import { goFrameworkCourses, goFrameworkLessons } from './go-frameworks.mjs';
 import { goGapModules, goGapCourses, goGapLessons } from './go-gap.mjs';
@@ -107,10 +108,16 @@ try {
    const data={referenceSlug,prompt,options:shuffled,correctIndex:(correctIndex-rotation+options.length)%options.length,explanation,position:index};
    await db.reviewQuestion.upsert({where:{id},update:data,create:{id,...data}});
  }
+ for (const [position,game] of games.entries()) {
+   const data={...game,position:position+1,verifiedAt:new Date('2026-12-12')};
+   await db.gameChallenge.upsert({where:{id:game.id},update:data,create:data});
+ }
  for (const [id,title,description,threshold] of [
    ['ilk-adim','İlk adım','İlk kod alıştırmanı tamamladın.',1],
    ['bes-ders','Düzenli öğrenci','Beş dersi tamamladın.',5],
    ['on-ders','Kararlı geliştirici','On dersi tamamladın.',10],
+   ['ilk-oyun','İlk oyun','İlk mini oyununu ilk denemede doğru tamamladın.',1],
+   ['oyun-ustasi','Oyun ustası','Beş mini oyunu ilk denemede doğru tamamladın.',5],
    ['ilk-yildiz','İlk yıldız','İlk alıştırmanı başarıyla çözdün.',1],
    ['pekiştirme','Pekiştirme ustası','Bir dersi farklı günlerde tekrar ederek iki yıldız kazandın.',2],
    ['kalici-bilgi','Kalıcı bilgi','Bir dersi bir hafta sonra tekrar ederek üç yıldız kazandın.',3],
