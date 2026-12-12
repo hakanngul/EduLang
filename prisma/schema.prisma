@@ -13,6 +13,7 @@ model User {
  createdAt DateTime @default(now())
  sessions Session[]
  progress LessonProgress[]
+ stars LessonStar[]
  submissions Submission[]
  xp XPTransaction[]
  reviewCards UserReviewCard[]
@@ -67,6 +68,7 @@ model Lesson {
  module Module @relation(fields:[moduleId],references:[id])
  sources DocumentationSource[]
  progress LessonProgress[]
+ stars LessonStar[]
  submissions Submission[]
  projectSteps ProjectStep[]
  @@unique([moduleId,position])
@@ -88,6 +90,17 @@ model LessonProgress {
  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
  lesson Lesson @relation(fields:[lessonId],references:[slug],onDelete:Cascade)
  @@id([userId,lessonId])
+}
+model LessonStar {
+ userId String
+ lessonId String
+ stars Int @default(1)
+ firstPassedAt DateTime @default(now())
+ lastReviewedAt DateTime @default(now())
+ user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+ lesson Lesson @relation(fields:[lessonId],references:[slug],onDelete:Cascade)
+ @@id([userId,lessonId])
+ @@index([userId,stars])
 }
 model XPTransaction {
  userId String

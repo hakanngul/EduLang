@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { currentUser } from '@/lib/auth'
 import { db } from '@/lib/db'
 import { awardAchievements } from '@/lib/achievements'
+import { recordLessonResult } from '@/lib/gamification'
 import { allowedOrigin,clientKey,rateLimit,readJson } from '@/lib/http'
 
 const requestSchema=z.object({code:z.string().min(1).max(12000).refine(value=>Buffer.byteLength(value)<=12000),lesson:z.string().max(100).optional(),test:z.boolean().default(false)})
@@ -43,14 +44,12 @@ export async function POST(req:Request){
   return until<0?undefined:normalizedStderr.slice(from+start.length,until)
  }):[]
  const passed=suite?result.Status===0&&!errors&&values.every((value,index)=>value===suite.expected[index]):undefined
+ let stars:number|null=null
  if(row&&user&&suite){
-  await db.$transaction(async tx=>{
-   await tx.submission.create({data:{userId:user.id,lessonId:row.slug,passed:!!passed}})
-   if(passed){
-    await tx.lessonProgress.createMany({data:{userId:user.id,lessonId:row.slug},skipDuplicates:true})
-    await tx.xPTransaction.createMany({data:{userId:user.id,rewardKey:`lesson:${row.slug}`,amount:row.xp},skipDuplicates:true})
-    await awardAchievements(tx,user.id)
-   }
+  stars=await db.$transaction(async tx=>{
+   const earned=await recordLessonResult(tx,user.id,row.slug,row.xp,!!passed)
+   if(passed)await awardAchievements(tx,user.id)
+   return earned
   })
  }
  const cleanStderr=suite?normalizedStderr.replace(new RegExp(`${marker}:\\d+:START\\n[\\s\\S]*?\\n${marker}:\\d+:END\\n?`,'g'),'').trim():stderr.trim()
@@ -59,5 +58,5 @@ export async function POST(req:Request){
  if(/undefined:/.test(diagnostics))tips.push('Tanımlanmamış adı, büyük ve küçük harfleri ve gerekli import satırlarını kontrol et.')
  if(/cannot use .* as .* value/.test(diagnostics))tips.push('Bu ifadenin türü beklenen türle uyuşmuyor. Fonksiyon imzasıyla dönüş değerini karşılaştır.')
  if(/panic: Alıştırmayı tamamla/.test(diagnostics))tips.push('Fonksiyondaki panic satırını alıştırmanın istediği Go koduyla değiştir.')
- return Response.json({ok:result.Status===0&&!errors,output:suite?'':stdout,diagnostics,passed,total:suite?.args.length,tips,saved:!!user&&!!passed})
+ return Response.json({ok:result.Status===0&&!errors,output:suite?'':stdout,diagnostics,passed,total:suite?.args.length,tips,saved:!!user&&!!passed,stars})
 }

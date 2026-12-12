@@ -36,10 +36,10 @@ Testler çalışan uygulama, PostgreSQL ve Rust çalıştırıcısını kullanı
 - **Veriler.** PostgreSQL ve Prisma migration’ları. Dersler, alıştırmalar, test verileri, dokümantasyon kaynakları ve ekosistem kataloğu veritabanından yüklenir.
 - **Oturum.** Parolalar ayrı salt değerleriyle scrypt kullanılarak saklanır. Oturum anahtarlarının özetleri veritabanında tutulur. Oturum çerezleri HttpOnly, SameSite=Lax ve HTTPS’te Secure özelliktedir.
 - **Çalıştırma.** Uygulama, Rust kaynak kodunu özel HTTP çalıştırıcısına gönderir. Çalıştırıcı her istek için ağ erişimi olmayan, yetkileri kaldırılmış ve salt okunur kök dosya sistemi olan geçici bir Docker konteyneri oluşturur. CPU, bellek, işlem sayısı, dosya boyutu, çalışma süresi ve çıktı sınırları uygulanır. API, değerlendirme için beklenen çıktıyı kendi tarafında karşılaştırır.
-- **İlerleme.** Başarılı test sonucu, tamamlanma ve XP kaydını tek veritabanı işleminde oluşturur. Benzersiz kayıt anahtarları tekrar XP kazanımını engeller. Seri, İstanbul saatine göre ders tamamlanan günlerden hesaplanır.
+- **İlerleme.** Başarılı test sonucu, tamamlanma ve XP kaydını tek veritabanı işleminde oluşturur. Benzersiz kayıt anahtarları tekrar XP kazanımını engeller. Seri, İstanbul saatine göre başarılı test günlerinden hesaplanır. Dersler tekrar XP vermez; günlük görev +10 XP, haftalık hedef +30 XP verir. Her ödül dönem başına bir kez kaydedilir.
 - **Öğrenme araçları.** Hızlı başvuru, arama, Ownership görselleştirmesi ve sunucuda değerlendirilen tekrar soruları vardır. Yanlış yanıtlanan kavramlar daha erken geri gelir. Derleyici çıktısı özgün biçiminde gösterilir; kural tabanlı kod rehberi kademeli Türkçe ipuçları verir.
 - **Projeler.** Beş proje, otomatik test edilen ders adımlarına bağlanır. Tamamlanma sunucudaki ders ilerlemesinden hesaplanır. Axum, Actix Web ve Rocket Cargo projeleri indirilebilir ve yerel entegrasyon testleri içerir.
-- **Topluluk ve yönetim.** Haftalık hedef, başarımlar ve yalnızca açıkça katılmayı seçen hesapları gösteren liderlik tablosu vardır. Yönetici rolü, mevcut kursları, dersleri, başvuru maddelerini ve kaynakları düzenleyebilir.
+- **Topluluk ve yönetim.** Haftalık hedef, pekiştirme yıldızları, günlük/haftalık görevler, başarımlar ve yalnızca açıkça katılmayı seçen hesapları gösteren haftalık/tüm zamanlar liderlik tablosu vardır. Yıldızlar ilk başarılı test, ertesi gün tekrar ve en az bir hafta sonraki tekrar ile 1–3 düzeyine yükselir. Yönetici rolü, mevcut kursları, dersleri, başvuru maddelerini ve kaynakları düzenleyebilir.
 
 ## Dağıtım
 

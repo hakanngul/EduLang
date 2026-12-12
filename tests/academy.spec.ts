@@ -33,7 +33,7 @@ test('kayıt, test, XP tekilleştirme ve yeniden giriş',async({page,baseURL})=>
  const diagnostic=await post({code:'fn main() { let a = String::from("Ada"); let b = a; println!("{a} {b}"); }'})
  expect(await diagnostic.json()).toMatchObject({ok:false,diagnostics:expect.stringContaining('E0382'),tips:[expect.stringContaining('taşındı')]})
  await page.goto('/panel')
- await expect(page.getByText('Toplam XP').locator('..')).toContainText('50')
+ await expect(page.getByText('Toplam XP').locator('..')).toContainText('60')
  await expect(page.getByText('Tamamlanan ders').locator('..')).toContainText('1/24')
  await page.getByRole('button',{name:'Çıkış yap'}).click()
  await page.waitForURL('/')
@@ -42,7 +42,7 @@ test('kayıt, test, XP tekilleştirme ve yeniden giriş',async({page,baseURL})=>
  await page.getByLabel('E-posta').fill(email)
  await page.getByLabel('Parola').fill(password)
  await page.getByRole('button',{name:'Giriş yap'}).click()
- await expect(page.getByText('Toplam XP').locator('..')).toContainText('50')
+ await expect(page.getByText('Toplam XP').locator('..')).toContainText('60')
 })
 
 test('dar ekranda sayfa yatay taşmaz',async({page})=>{
@@ -159,7 +159,7 @@ test('Tauri ve Dioxus öğreticileri yerel örneği ve tarayıcı alıştırmas�
   await expect(page.locator('.curriculum-modules .course-row')).toHaveCount(12)
   await page.locator(`a[href="/dersler/${slug}"]`).click()
   const walkthrough=page.getByRole('region',{name:'Yerel framework örneği'})
-  await expect(walkthrough.getByRole('heading',{name:`Yerel ${framework} örneği`})).toBeVisible()
+  await expect(walkthrough.getByRole('heading',{name:`${framework} kod parçası`})).toBeVisible()
   await expect(walkthrough.locator('pre code')).toContainText(localCode)
   await expect(walkthrough.getByRole('button',{name:'Kodu kopyala'})).toBeVisible()
   await expect(page.getByRole('heading',{name:'Tarayıcı alıştırması'})).toBeVisible()

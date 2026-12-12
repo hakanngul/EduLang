@@ -3,6 +3,7 @@ import { currentUser } from '@/lib/auth'
 import { db } from '@/lib/db'
 import { allowedOrigin,clientKey,rateLimit,readJson } from '@/lib/http'
 import { awardAchievements } from '@/lib/achievements'
+import { recordLessonResult } from '@/lib/gamification'
 
 const requestSchema = z.object({code:z.string().min(1).max(12000).refine(s=>Buffer.byteLength(s)<=12000), lesson:z.string().max(80).optional(), test:z.boolean().default(false)})
 const explanations: Record<string,string> = {
@@ -40,19 +41,17 @@ fn main() { ogrenci::degerlendir(); }` : code
    result = await response.json()
  } catch {return Response.json({error:'Rust çalıştırıcısına ulaşılamadı.'},{status:503})}
  const passed = suite ? result.ok && result.output.replace(/\r\n/g,'\n') === suite.expected.join('\n')+'\n' : undefined
+ let stars:number|null=null
  if (row && user && suite) {
-   await db.$transaction(async tx=>{
-     await tx.submission.create({data:{userId:user.id,lessonId:row.slug,passed:!!passed}})
-     if (passed) {
-       await tx.lessonProgress.createMany({data:{userId:user.id,lessonId:row.slug},skipDuplicates:true})
-       await tx.xPTransaction.createMany({data:{userId:user.id,rewardKey:`lesson:${row.slug}`,amount:row.xp},skipDuplicates:true})
-       await awardAchievements(tx,user.id)
-     }
-   })
+  stars=await db.$transaction(async tx=>{
+   const earned=await recordLessonResult(tx,user.id,row.slug,row.xp,!!passed)
+   if(passed)await awardAchievements(tx,user.id)
+   return earned
+  })
  }
  const tips = [...new Set(result.diagnostics.match(/E\d{4}/g) || [])].flatMap(id=>explanations[id]?[explanations[id]]:[])
  if (!result.ok && !tips.length && /not yet implemented/.test(result.diagnostics)) tips.push('todo! henüz tamamlanmamış kodu işaretler. Fonksiyonun gövdesini alıştırmaya göre doldur.')
  if (!result.ok && !tips.length && /error/.test(result.diagnostics)) tips.push('Derleyici ilgili satırı ve hata nedenini aşağıda gösteriyor. Önce ilk hatayı düzeltip tekrar çalıştır.')
  const diagnostics = suite ? result.diagnostics.split(/\r?\n/).filter(line=>!line.includes('println!')).join('\n') : result.diagnostics
- return Response.json({...result,diagnostics,output:suite?'':result.output,passed,total:suite?.args.length,tips,saved:!!user && !!passed})
+ return Response.json({...result,diagnostics,output:suite?'':result.output,passed,total:suite?.args.length,tips,saved:!!user && !!passed,stars})
 }

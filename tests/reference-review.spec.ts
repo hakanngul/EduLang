@@ -9,6 +9,7 @@ test('E0382 aramasından örneği çalıştırmaya ve derse geçmeye kadar',asyn
  await page.getByRole('button',{name:'Hesap oluştur'}).click()
  await expect(page.getByRole('heading',{name:'Merhaba, Arama Testi.'})).toBeVisible()
  await page.goto('/ara?q=E0382')
+ await page.getByRole('button',{name:/Hızlı başvuru/}).click()
  await page.getByRole('link',{name:/E0382 · Taşınmış değer/}).click()
  await expect(page.getByRole('heading',{name:'E0382 · Taşınmış değer'})).toBeVisible()
  await page.getByRole('link',{name:/Editörde aç/}).click()

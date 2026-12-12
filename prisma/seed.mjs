@@ -111,6 +111,9 @@ try {
    ['ilk-adim','İlk adım','İlk kod alıştırmanı tamamladın.',1],
    ['bes-ders','Düzenli öğrenci','Beş dersi tamamladın.',5],
    ['on-ders','Kararlı geliştirici','On dersi tamamladın.',10],
+   ['ilk-yildiz','İlk yıldız','İlk alıştırmanı başarıyla çözdün.',1],
+   ['pekiştirme','Pekiştirme ustası','Bir dersi farklı günlerde tekrar ederek iki yıldız kazandın.',2],
+   ['kalici-bilgi','Kalıcı bilgi','Bir dersi bir hafta sonra tekrar ederek üç yıldız kazandın.',3],
    ['temeller-ustasi','Rust temelleri ustası','Rust Temelleri yolundaki tüm dersleri tamamladın.',24],
  ]) {
    await db.achievement.upsert({where:{id},update:{title,description,threshold},create:{id,title,description,threshold}});
