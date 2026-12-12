@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { db } from '@/lib/db'
 import { currentUser } from '@/lib/auth'
 import { allowedOrigin, clientKey, rateLimit, readJson } from '@/lib/http'
+import { missionWindow } from '@/lib/gamification'
 
 const schema=z.object({id:z.string().min(1).max(100),response:z.union([z.number().int().min(0).max(10),z.array(z.number().int().min(0).max(10)).min(1).max(8)])})
 export async function POST(req:Request){
@@ -18,6 +19,7 @@ export async function POST(req:Request){
  if(!valid)return Response.json({error:'Bu oyun için cevap biçimi geçersiz.'},{status:400})
  const correct=Array.isArray(answer)?(response as number[]).every((value,index)=>value===answer[index]):response===answer
  let earned=0
+ let dailyBonus=0
  let firstAttempt=false
  if(user){
   await db.$transaction(async tx=>{
@@ -26,11 +28,15 @@ export async function POST(req:Request){
    if(firstAttempt&&correct){
     const reward=await tx.xPTransaction.createMany({data:{userId:user.id,rewardKey:`game:${game.id}`,amount:game.xp},skipDuplicates:true})
     earned=reward.count?game.xp:0
+    if(reward.count){
+     const bonus=await tx.xPTransaction.createMany({data:{userId:user.id,rewardKey:`daily-game:${missionWindow().dayKey}`,amount:10},skipDuplicates:true})
+     dailyBonus=bonus.count?10:0
+    }
     const wins=await tx.gameAttempt.count({where:{userId:user.id,passed:true}})
     const badges=[wins>=1&&'ilk-oyun',wins>=5&&'oyun-ustasi'].filter((id):id is string=>typeof id==='string')
     if(badges.length)await tx.userAchievement.createMany({data:badges.map(achievementId=>({userId:user.id,achievementId})),skipDuplicates:true})
    }
   })
  }
- return Response.json({correct,answer,explanation:game.explanation,earned,firstAttempt,saved:!!user},{headers:{'Cache-Control':'no-store'}})
+ return Response.json({correct,answer,explanation:game.explanation,earned,dailyBonus,firstAttempt,saved:!!user},{headers:{'Cache-Control':'no-store'}})
 }
