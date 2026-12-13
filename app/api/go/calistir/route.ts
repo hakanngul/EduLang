@@ -5,6 +5,7 @@ import { db } from '@/lib/db'
 import { awardAchievements } from '@/lib/achievements'
 import { recordLessonResult } from '@/lib/gamification'
 import { allowedOrigin,clientKey,rateLimit,readJson } from '@/lib/http'
+import { acquireRunnerLease,releaseRunnerLease } from '@/lib/runner-capacity'
 
 const requestSchema=z.object({code:z.string().min(1).max(12000).refine(value=>Buffer.byteLength(value)<=12000),lesson:z.string().max(100).optional(),test:z.boolean().default(false)})
 type PlaygroundResponse={Errors:string;Events:{Message:string;Kind:string}[];Status:number}
@@ -25,11 +26,14 @@ export async function POST(req:Request){
  const source=suite?`${code}\nfunc init(){\n${suite.args.map((args,index)=>`println("${marker}:${index}:START")\nprintln(${suite.fn}(${args}))\nprintln("${marker}:${index}:END")`).join('\n')}\n}`:code
  const body=new URLSearchParams({version:'2',body:source,withVet:'true'})
  let result:PlaygroundResponse
+ const lease=await acquireRunnerLease(user?.id||clientKey(req))
+ if(!lease)return Response.json({error:'Önceki kodun hâlâ çalışıyor. Biraz sonra yeniden dene.'},{status:429})
  try{
   const response=await fetch('https://play.golang.org/compile',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body,signal:AbortSignal.timeout(18000),cache:'no-store'})
   if(!response.ok)return Response.json({error:'Go çalıştırıcısı şu anda yanıt vermiyor.'},{status:503})
   result=await response.json() as PlaygroundResponse
  }catch{return Response.json({error:'Go çalıştırıcısına ulaşılamadı.'},{status:503})}
+ finally{await releaseRunnerLease(lease).catch(()=>{})}
  const events=Array.isArray(result.Events)?result.Events:[]
  const stdout=events.filter(event=>event.Kind==='stdout').map(event=>event.Message).join('').slice(0,32000)
  const stderr=events.filter(event=>event.Kind==='stderr').map(event=>event.Message).join('').slice(0,32000)

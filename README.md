@@ -15,7 +15,7 @@ npx prisma migrate deploy
 npm run seed
 ```
 
-Bir terminalde `node --env-file=.env runner/server.mjs`, diğerinde `npm run dev` çalıştır. Uygulama `http://localhost:3000` adresinde açılır. `npm run seed`, dersleri ve kaynakları Prisma ile yeniden yükler ve kullanıcı ilerlemesine dokunmaz.
+Bir terminalde `npm run start:runner`, diğerinde `npm run dev` çalıştır. Uygulama `http://localhost:3000` adresinde açılır. `npm run seed`, dersleri ve kaynakları Prisma ile yeniden yükler ve kullanıcı ilerlemesine dokunmaz.
 
 Yönetici hesabı için önce normal kayıt oluştur, sonra sunucu ortamına `ACADEMY_ADMIN_EMAIL` değerini ekleyip `npm run seed` çalıştır. Bu e-posta ile eşleşen mevcut hesap yönetici rolü alır. İstemci üzerinden rol değiştirme yolu yoktur.
 
@@ -46,7 +46,7 @@ Testler çalışan uygulama, PostgreSQL ve Rust çalıştırıcısını kullanı
 
 `Dockerfile` yalnızca Next.js uygulamasını paketler. PostgreSQL migration’larını ayrı bir dağıtım adımında çalıştır ve uygulamaya `DATABASE_URL`, `RUNNER_URL`, `RUNNER_TOKEN` ve HTTPS adresini belirten `PUBLIC_ORIGIN` ayarlarını ver. Docker soketini web uygulamasına bağlama. 
 
-Önizleme, tek kullanıcılı bulut ortamındaki rootless Docker ile doğrulandı. Bu ortamın VFS depolama sürücüsünde disk kullanımını azaltmak için Alpine konteynerine yalnızca resmî Rust 1.91.1 araç zinciri salt okunur bağlandı. Bu seçenek, hazır musl araç zincirinin mutlak yolunu `RUNNER_TOOLCHAIN_DIR` ile alır. Varsayılan yerel kurulum resmî Rust imajını kullanır. Herkese açık bir dağıtım için çalıştırıcıyı uygulama ve veritabanından ayrı, özel ağdaki bir işçi makinesinde çalıştır. İşçi ortamına sır dosyalarını veya uygulama disklerini bağlama. `RUNNER_RUNTIME` ile bu işçi için yapılandırılmış gVisor gibi ek bir izolasyon katmanı seç. İşçi bağlantısını özel ağ ve TLS ile koru. Reverse proxy doğrulanmış istemci IP başlığının üzerine yazıyorsa `TRUSTED_IP_HEADER` ayarını kullan. Süresi dolan oturum ve hız sınırı kayıtları için veritabanında düzenli temizlik çalıştır.
+Çalıştırıcının ayrıntılı güvenlik ve ayrı makineye taşıma adımları `docs/runner-isolation.md` dosyasındadır. Önizleme, tek kullanıcılı bulut ortamındaki rootless Docker ve gVisor (`runsc`) ile doğrulandı. Bu ortamın VFS depolama sürücüsünde disk kullanımını azaltmak için Alpine konteynerine yalnızca resmî Rust 1.91.1 araç zinciri salt okunur bağlandı. Bu seçenek, hazır musl araç zincirinin mutlak yolunu `RUNNER_TOOLCHAIN_DIR` ile alır. Varsayılan yerel kurulum resmî Rust imajını kullanır. Herkese açık bir dağıtım için çalıştırıcıyı uygulama ve veritabanından ayrı, özel ağdaki bir işçi makinesinde çalıştır. İşçi ortamına sır dosyalarını veya uygulama disklerini bağlama. `RUNNER_RUNTIME` ile bu işçi için yapılandırılmış gVisor gibi ek bir izolasyon katmanı seç. İşçi bağlantısını özel ağ ve TLS ile koru. Reverse proxy doğrulanmış istemci IP başlığının üzerine yazıyorsa `TRUSTED_IP_HEADER` ayarını kullan. Süresi dolan oturum ve hız sınırı kayıtları için veritabanında düzenli temizlik çalıştır.
 
 ## Uygulama planı
 

@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto'
 import { db } from '@/lib/db'
+import { runnerEndpoint } from '@/lib/runner-endpoint'
 
 type Case=[string,string]
 export type RepairAnswer={cases:Case[];hints:string[];solution:string}
@@ -21,7 +22,7 @@ export async function runRepair(language:string,code:string,cases:Case[]){
   const source=`${code}\nfn main() {\n${cases.map(([call],index)=>`    println!("${marker}:${index}:{:?}", ${call});`).join('\n')}\n}`
   let result:RunnerResult
   try{
-   const response=await fetch(new URL('/run',process.env.RUNNER_URL),{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${process.env.RUNNER_TOKEN}`},body:JSON.stringify({code:source}),signal:AbortSignal.timeout(17000)})
+   const response=await fetch(runnerEndpoint(),{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${process.env.RUNNER_TOKEN}`},body:JSON.stringify({code:source}),signal:AbortSignal.timeout(17000)})
    if(!response.ok)return {unavailable:true,diagnostics:'Rust çalıştırıcısı şu anda yanıt vermiyor.',passed:false,passedCount:0}
    result=await response.json() as RunnerResult
   }catch{return {unavailable:true,diagnostics:'Rust çalıştırıcısına ulaşılamadı.',passed:false,passedCount:0}}

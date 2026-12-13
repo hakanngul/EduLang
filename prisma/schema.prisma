@@ -129,6 +129,13 @@ model RateBucket {
  @@index([expires])
 }
 
+model RunnerLease {
+ key String @id
+ token String
+ expires DateTime
+ @@index([expires])
+}
+
 model EcosystemSource {
   slug String @id
   name String

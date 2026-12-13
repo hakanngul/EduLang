@@ -4,6 +4,7 @@ import { currentUser } from '@/lib/auth'
 import { allowedOrigin,clientKey,rateLimit,readJson } from '@/lib/http'
 import { missionWindow } from '@/lib/gamification'
 import { previousRepair,repairAnswer,repairTips,runRepair } from '@/lib/game-repair'
+import { acquireRunnerLease,releaseRunnerLease } from '@/lib/runner-capacity'
 
 const schema=z.object({id:z.string().min(1).max(100),code:z.string().min(1).max(12000).refine(value=>Buffer.byteLength(value)<=12000)})
 export async function POST(req:Request){
@@ -20,7 +21,11 @@ export async function POST(req:Request){
   const previous=await previousRepair(game.id,game.language,game.position)
   if(previous){const unlocked=await db.gameRepairProgress.findUnique({where:{userId_challengeId:{userId:user.id,challengeId:previous.id}},select:{passed:true}});if(!unlocked?.passed)return Response.json({error:'Önce önceki Kodu Onar görevini tamamla.'},{status:403})}
  }
- const evaluated=await runRepair(game.language,parsed.data.code,answer.cases)
+ const lease=await acquireRunnerLease(user?.id||clientKey(req))
+ if(!lease)return Response.json({error:'Önceki kodun hâlâ çalışıyor. Biraz sonra yeniden dene.'},{status:429})
+ let evaluated:Awaited<ReturnType<typeof runRepair>>
+ try{evaluated=await runRepair(game.language,parsed.data.code,answer.cases)}
+ finally{await releaseRunnerLease(lease).catch(()=>{})}
  if(evaluated.unavailable)return Response.json({error:evaluated.diagnostics},{status:503})
  let earned=0,dailyBonus=0,stars=0,attempts=0,firstCompleted=false
  if(user){

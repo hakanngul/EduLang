@@ -4,6 +4,8 @@ import { db } from '@/lib/db'
 import { allowedOrigin,clientKey,rateLimit,readJson } from '@/lib/http'
 import { awardAchievements } from '@/lib/achievements'
 import { recordLessonResult } from '@/lib/gamification'
+import { runnerEndpoint } from '@/lib/runner-endpoint'
+import { acquireRunnerLease,releaseRunnerLease } from '@/lib/runner-capacity'
 
 const requestSchema = z.object({code:z.string().min(1).max(12000).refine(s=>Buffer.byteLength(s)<=12000), lesson:z.string().max(80).optional(), test:z.boolean().default(false)})
 const explanations: Record<string,string> = {
@@ -33,13 +35,16 @@ ${code}
 }
 fn main() { ogrenci::degerlendir(); }` : code
  let result: {ok:boolean;output:string;diagnostics:string}
+ const lease=await acquireRunnerLease(user?.id||clientKey(req))
+ if(!lease)return Response.json({error:'Önceki kodun hâlâ çalışıyor. Biraz sonra yeniden dene.'},{status:429})
  try {
-   const response = await fetch(new URL('/run',process.env.RUNNER_URL),{method:'POST',headers:{
+   const response = await fetch(runnerEndpoint(),{method:'POST',headers:{
      'Content-Type':'application/json', Authorization:`Bearer ${process.env.RUNNER_TOKEN}`,
    },body:JSON.stringify({code:source,profile:config?.profile}),signal:AbortSignal.timeout(17000)})
    if (!response.ok) return Response.json({error:response.status===429?'Çalıştırıcı yoğun. Tekrar dene.':'Rust çalıştırıcısına ulaşılamadı.'},{status:response.status===429?429:503})
    result = await response.json()
  } catch {return Response.json({error:'Rust çalıştırıcısına ulaşılamadı.'},{status:503})}
+ finally {await releaseRunnerLease(lease).catch(()=>{})}
  const passed = suite ? result.ok && result.output.replace(/\r\n/g,'\n') === suite.expected.join('\n')+'\n' : undefined
  let stars:number|null=null
  if (row && user && suite) {
