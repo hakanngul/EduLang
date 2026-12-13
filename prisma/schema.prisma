@@ -15,6 +15,7 @@ model User {
  progress LessonProgress[]
  stars LessonStar[]
  gameAttempts GameAttempt[]
+ repairProgress GameRepairProgress[]
  submissions Submission[]
  xp XPTransaction[]
  reviewCards UserReviewCard[]
@@ -232,6 +233,7 @@ model GameChallenge {
  position Int @unique
  verifiedAt DateTime
  attempts GameAttempt[]
+ repairProgress GameRepairProgress[]
  @@index([type,language])
 }
 
@@ -241,6 +243,20 @@ model GameAttempt {
  response Json
  passed Boolean
  createdAt DateTime @default(now())
+ user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+ challenge GameChallenge @relation(fields:[challengeId],references:[id],onDelete:Cascade)
+ @@id([userId,challengeId])
+ @@index([userId,passed])
+}
+
+model GameRepairProgress {
+ userId String
+ challengeId String
+ attempts Int @default(0)
+ hintsUsed Int @default(0)
+ passed Boolean @default(false)
+ stars Int @default(0)
+ completedAt DateTime?
  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
  challenge GameChallenge @relation(fields:[challengeId],references:[id],onDelete:Cascade)
  @@id([userId,challengeId])

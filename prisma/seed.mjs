@@ -10,6 +10,7 @@ import { reviewQuestions } from './review-questions.mjs';
 import { PrismaClient } from '@prisma/client';
 import { games } from './games.mjs';
 import { expandedGames } from './games-expansion.mjs';
+import { seededRepairGames } from './repair-games.mjs';
 import { goCourses, goLessons } from './go-course.mjs';
 import { goFrameworkCourses, goFrameworkLessons } from './go-frameworks.mjs';
 import { goGapModules, goGapCourses, goGapLessons } from './go-gap.mjs';
@@ -109,8 +110,8 @@ try {
    const data={referenceSlug,prompt,options:shuffled,correctIndex:(correctIndex-rotation+options.length)%options.length,explanation,position:index};
    await db.reviewQuestion.upsert({where:{id},update:data,create:{id,...data}});
  }
- for (const [position,game] of [...games,...expandedGames].entries()) {
-   const data={...game,position:position+1,verifiedAt:new Date('2026-12-12')};
+ for (const [position,game] of [...games,...expandedGames,...seededRepairGames].entries()) {
+   const data={...game,position:position+1,verifiedAt:new Date(game.type==='REPAIR'?'2026-12-13':'2026-12-12')};
    await db.gameChallenge.upsert({where:{id:game.id},update:data,create:data});
  }
  for (const [id,title,description,threshold] of [

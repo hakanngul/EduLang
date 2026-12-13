@@ -8,7 +8,7 @@ import type { Guidance } from '@/lib/learning-assistant'
 loader.config({paths:{vs:'/vendor/monaco/vs'}, 'vs/nls':{availableLanguages:{'*':'tr'}}})
 
 type Result = {ok?:boolean;output?:string;diagnostics?:string;passed?:boolean;total?:number;tips?:string[];saved?:boolean;stars?:number|null;error?:string}
-const palette = (monaco:Monaco) => {
+export const palette = (monaco:Monaco) => {
  monaco.editor.defineTheme('academy',{
  base:'vs-dark',inherit:true,rules:[
   {token:'keyword',foreground:'F09570'},{token:'string',foreground:'AFD69A'},{token:'comment',foreground:'8C8790'},

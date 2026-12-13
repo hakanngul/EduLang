@@ -43,10 +43,10 @@ test('labirent üç adımı ve sonuç açıklamasını gösterir',async({page})=
  await expect(page.getByText(/String önce ilk tarafından sahiplenilir/)).toBeVisible()
 })
 
-test('dil ve oyun türü filtreleri 36 görevi kısa listelerde gösterir',async({page})=>{
+test('dil ve oyun türü filtreleri görevleri kısa listelerde gösterir',async({page})=>{
  for(const [language,label] of [['go','Go'],['rust','Rust']] as const){
   await page.goto(`/oyunlar?dil=${language}`)
-  await expect(page.getByRole('link',{name:new RegExp(`^${label} 18$`)})).toHaveAttribute('aria-current','page')
+  await expect(page.getByRole('link',{name:new RegExp(`^${label} 27$`)})).toHaveAttribute('aria-current','page')
   for(const mode of ['OUTPUT','DETECTIVE','LABYRINTH']){
    await page.getByRole('link',{name:mode==='OUTPUT'?/Çıktıyı Tahmin Et/:mode==='DETECTIVE'?/Derleyici Dedektifi/:/Değer Akışı Labirenti/}).click()
    await expect(page).toHaveURL(new RegExp(`dil=${language}.*tur=${mode}`))
