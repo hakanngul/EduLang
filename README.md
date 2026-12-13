@@ -44,6 +44,8 @@ Testler çalışan uygulama, PostgreSQL ve Rust çalıştırıcısını kullanı
 
 ## Dağıtım
 
+Yeni sunucu kurulumunu bir agent'a devretmek için `docs/new-server-agent-prompt.md` dosyasındaki hazır görev metnini kullan.
+
 `Dockerfile` yalnızca Next.js uygulamasını paketler. PostgreSQL migration’larını ayrı bir dağıtım adımında çalıştır ve uygulamaya `DATABASE_URL`, `RUNNER_URL`, `RUNNER_TOKEN` ve HTTPS adresini belirten `PUBLIC_ORIGIN` ayarlarını ver. Docker soketini web uygulamasına bağlama. 
 
 Çalıştırıcının ayrıntılı güvenlik ve ayrı makineye taşıma adımları `docs/runner-isolation.md` dosyasındadır. Önizleme, tek kullanıcılı bulut ortamındaki rootless Docker ve gVisor (`runsc`) ile doğrulandı. Bu ortamın VFS depolama sürücüsünde disk kullanımını azaltmak için Alpine konteynerine yalnızca resmî Rust 1.91.1 araç zinciri salt okunur bağlandı. Bu seçenek, hazır musl araç zincirinin mutlak yolunu `RUNNER_TOOLCHAIN_DIR` ile alır. Varsayılan yerel kurulum resmî Rust imajını kullanır. Herkese açık bir dağıtım için çalıştırıcıyı uygulama ve veritabanından ayrı, özel ağdaki bir işçi makinesinde çalıştır. İşçi ortamına sır dosyalarını veya uygulama disklerini bağlama. `RUNNER_RUNTIME` ile bu işçi için yapılandırılmış gVisor gibi ek bir izolasyon katmanı seç. İşçi bağlantısını özel ağ ve TLS ile koru. Reverse proxy doğrulanmış istemci IP başlığının üzerine yazıyorsa `TRUSTED_IP_HEADER` ayarını kullan. Süresi dolan oturum ve hız sınırı kayıtları için veritabanında düzenli temizlik çalıştır.
