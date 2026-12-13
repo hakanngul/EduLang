@@ -1,5 +1,7 @@
 # EduLang
 
+Gelecek **Test Otomasyonu Academy** için TypeScript, Playwright ve playwright-bdd müfredat ve uygulama planı `docs/test-automation-academy-plan.md` dosyasındadır.
+
 EduLang, programlama dilleri için Türkçe ve uygulamalı akademiler sunan bir platformdur. Rust Academy ve Go Academy canlıdır. Go Academy; Go Temelleri, Orta Seviye Go ve Gin, Echo, Chi, Fiber yollarında veritabanından yüklenen 78 uygulamalı ders sunar. Her framework yolu giriş, orta ve ileri seviye modüllerinde dokuz ders içerir. Derslerde Monaco editörü, resmî Go Playground üzerinden gerçek çalıştırma, gizli testler ve kaydedilen ilerleme vardır. Python ve JavaScript akademileri hazırlık aşamasındadır.
 
 ## Yerel geliştirme
