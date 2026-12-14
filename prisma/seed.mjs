@@ -14,6 +14,7 @@ import { seededRepairGames } from './repair-games.mjs';
 import { goCourses, goLessons } from './go-course.mjs';
 import { goFrameworkCourses, goFrameworkLessons } from './go-frameworks.mjs';
 import { goGapModules, goGapCourses, goGapLessons } from './go-gap.mjs';
+import { testAutomationCourses, testAutomationLessons } from './test-automation-course.mjs';
 import { rustGapModules, rustGapCourses, rustGapLessons } from './rust-gap.mjs';
 const db = new PrismaClient();
 const lessons = [
@@ -34,6 +35,26 @@ const foundationNotes = {
 };
 const anchors = { 'cargo-lesson':'ch01-03-hello-cargo', variables:'ch03-01-variables-and-mutability', functions:'ch03-03-how-functions-work', flow:'ch03-05-control-flow', ownership:'ch04-01-what-is-ownership', borrowing:'ch04-02-references-and-borrowing' };
 try {
+ for (const course of testAutomationCourses) {
+   const data={title:course.title,description:course.description,language:course.language};
+   await db.course.upsert({where:{id:course.id},create:{id:course.id,...data},update:data});
+   for (const [index,[id,title]] of course.modules.entries()) {
+     const moduleData={courseId:course.id,title,position:index+1};
+     await db.module.upsert({where:{id},create:{id,...moduleData},update:moduleData});
+   }
+ }
+ const taPositions=new Map();
+ for (const {slug,sources,tests,...fields} of testAutomationLessons) {
+   const position=(taPositions.get(fields.moduleId)??0)+1;
+   taPositions.set(fields.moduleId,position);
+   const data={...fields,position,tests:JSON.stringify(tests)};
+   await db.lesson.upsert({where:{slug},create:{slug,...data},update:data});
+   for (const [index,[title,url,edition]] of sources.entries()) {
+     const id=`${slug}-kaynak-${index+1}`;
+     const source={lessonId:slug,title,url,edition,verifiedAt:new Date('2026-12-14')};
+     await db.documentationSource.upsert({where:{id},create:{id,...source},update:source});
+   }
+ }
  for (const course of [...goCourses,...goGapCourses,...goFrameworkCourses]) {
    await db.course.upsert({where:{id:course.id},create:{id:course.id,title:course.title,description:course.description,language:'go'},update:{title:course.title,description:course.description,language:'go'}});
    for (const [index,[id,title]] of course.modules.entries()) {

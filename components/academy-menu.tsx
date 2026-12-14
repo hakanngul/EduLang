@@ -17,6 +17,7 @@ export function AcademyMenu(){
   <div id="academy-menu" className="academy-menu" hidden={!open}>
    <Link href="/dersler" onClick={()=>setOpen(false)}><BookOpen size={16}/><span><strong>Rust Academy</strong><small>Sistem programlama</small></span></Link>
    <Link href="/go" onClick={()=>setOpen(false)}><span className="academy-menu-go">Go</span><span><strong>Go Academy</strong><small>Servisler ve eşzamanlılık</small></span></Link>
+   <Link href="/test-otomasyon" onClick={()=>setOpen(false)}><span className="academy-menu-go">TS</span><span><strong>Test Otomasyonu</strong><small>Playwright ve BDD (yakında)</small></span></Link>
    <Link href="/#akademiler" className="academy-menu-all" onClick={()=>setOpen(false)}>Tüm akademileri gör <ArrowUpRight size={14}/></Link>
   </div>
  </div>
