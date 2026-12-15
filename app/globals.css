@@ -413,3 +413,12 @@ progress::-webkit-progress-bar{background:#322a36}progress::-webkit-progress-val
 .ac-sources{border-color:var(--ac-border)}.ac-sources a{color:var(--ac-bright)}
 .ac-source-links{display:flex;flex-wrap:wrap;gap:8px 18px}.ac-source-links a{display:inline-flex;align-items:center;gap:5px}
 .rust-landing .ac-hero h1{background:linear-gradient(105deg,#fff 14%,var(--ac-bright) 62%,var(--ac) 100%);background-clip:text;-webkit-text-fill-color:transparent}
+
+/* Academy ortak arka plan: ana sayfa hero'su (lacivert + mavi ışıma + ince grid). Vurgu rengi glow olarak eklenir. */
+body:has(.neon,.go-surface,.ta-surface,.playground,.games-page){--bgx:#4a78c4;--bg:#0c1422;background:#0c1422}
+body:has(.go-surface){--bgx:#00add8}
+body:has(.ta-surface){--bgx:#8e75f0}
+body:has(.neon:not(.go-surface):not(.ta-surface)){--bgx:#ff8054}
+body:has(.neon,.go-surface,.ta-surface,.playground,.games-page)::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 67% 12%,#25416078,transparent 48%),radial-gradient(ellipse at 7% 100%,#2937574d,transparent 40%),radial-gradient(ellipse 50% 38% at 85% 0,color-mix(in srgb,var(--bgx) 10%,transparent),transparent 70%),#0c1422}
+body:has(.neon,.go-surface,.ta-surface,.playground,.games-page)::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.16;background-image:linear-gradient(#849bc326 1px,transparent 1px),linear-gradient(90deg,#849bc326 1px,transparent 1px);background-size:48px 48px;mask-image:linear-gradient(180deg,#000,transparent 70%)}
+body:has(.neon,.go-surface,.ta-surface,.playground,.games-page) .site-header{background:#0d1420cc}
