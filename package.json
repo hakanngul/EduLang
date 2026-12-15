@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start --hostname 0.0.0.0",
     "start:runner": "node --env-file=.env scripts/start-runner.mjs",
+    "check:python": "node scripts/check-python-curriculum.mjs",
     "check:runner": "node --env-file=.env scripts/check-runner-health.mjs",
     "cleanup:runtime": "node --env-file=.env scripts/cleanup-runtime.mjs",
     "typecheck": "tsc --noEmit",

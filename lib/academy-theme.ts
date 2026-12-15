@@ -9,12 +9,13 @@ import type {CSSProperties} from 'react'
 export type AcademyPalette={accent:string;bright:string;border:string;bgFrom:string;bgTo:string;glow:string;chip:string;text:string;onAccent:string;panel:string;editorBg:string;editorBar:string;selection:string}
 
 export const academyThemes={
+ python:{accent:'#4cc38a',bright:'#8fe3b9',border:'#2f8a60',bgFrom:'#14352a',bgTo:'#0f221c',glow:'#1f7a52',chip:'#1d4a38',text:'#cdeedd',onAccent:'#06241a',panel:'#0e2019',editorBg:'#0a1a14',editorBar:'#12291f',selection:'#1f5a41'},
  'test-automation':{accent:'#8e75f0',bright:'#c4b6ff',border:'#6a55b8',bgFrom:'#2a2150',bgTo:'#1a1736',glow:'#5b3fa3',chip:'#3a2d73',text:'#d3cbf0',onAccent:'#1a1040',panel:'#171433',editorBg:'#120f26',editorBar:'#1d1840',selection:'#4a3a8c'},
 } satisfies Record<string,AcademyPalette>
 
 /** Yakında açılacak academy'lerin vurgu renkleri. Açılınca tam palete (academyThemes) taşınır.
- * Açık academy renkleriyle çakışmamalı: Rust turuncu, Go cyan, Test Otomasyonu mor. */
-export const upcomingAccents={javascript:'#f2c83b',typescript:'#3b82f6',python:'#4cc38a','flutter-dart':'#ec5fa8'} as const
+ * Açık academy renkleriyle çakışmamalı: Rust turuncu, Go cyan, Test Otomasyonu mor, Python yeşil (açıldı, academyThemes'te). */
+export const upcomingAccents={javascript:'#f2c83b',typescript:'#3b82f6','flutter-dart':'#ec5fa8'} as const
 
 /** Rust ve Go kendi sabit CSS'lerini korur; neon katmanı için sadece vurgu renklerini buradan okur. */
 export const coreAccents={rust:{accent:'#ff8054',bright:'#ffa585'},go:{accent:'#00add8',bright:'#67d8ef'}} as const

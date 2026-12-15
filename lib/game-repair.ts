@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto'
 import { db } from '@/lib/db'
 import { runnerEndpoint } from '@/lib/runner-endpoint'
+import { buildHarness, judge, newMarker, stripMarkers } from '@/lib/python-harness.mjs'
 
 type Case=[string,string]
 export type RepairAnswer={cases:Case[];hints:string[];solution:string}
@@ -49,6 +50,19 @@ export async function runRepair(language:string,code:string,cases:Case[]){
   const diagnostics=[result.Errors,stderr.replace(new RegExp(`${marker}:\\d+:START\\n[\\s\\S]*?\\n${marker}:\\d+:END\\n?`,'g'),'')].filter(Boolean).join('\n').split(/\r?\n/).filter(line=>!line.includes(marker)).join('\n').slice(0,16000)
   return {unavailable:false,diagnostics,passed:result.Status===0&&!result.Errors&&passedCount===cases.length,passedCount}
  }
+ if(language==='python'){
+  const suite={mode:'function',cases:cases.map(([call,expected])=>({call,expected}))}
+  const pyMarker=newMarker()
+  let result:RunnerResult
+  try{
+   const response=await fetch(runnerEndpoint(),{method:'POST',headers:{'content-type':'application/json',authorization:`Bearer ${process.env.RUNNER_TOKEN}`},body:JSON.stringify({code:buildHarness(code,suite,pyMarker),profile:'python'}),signal:AbortSignal.timeout(17000)})
+   if(!response.ok)return {unavailable:true,diagnostics:'Python çalıştırıcısı şu anda yanıt vermiyor.',passed:false,passedCount:0}
+   result=await response.json() as RunnerResult
+  }catch{return {unavailable:true,diagnostics:'Python çalıştırıcısına ulaşılamadı.',passed:false,passedCount:0}}
+  const verdict=judge(result.output||'',suite,pyMarker)
+  const diagnostics=stripMarkers(result.diagnostics||'',pyMarker).slice(0,16000)
+  return {unavailable:false,diagnostics,passed:Boolean(verdict.allPassed),passedCount:verdict.passed}
+ }
  return {unavailable:true,diagnostics:'Bu oyun dili desteklenmiyor.',passed:false,passedCount:0}
 }
 export function repairTips(language:string,diagnostics:string){
@@ -58,6 +72,12 @@ export function repairTips(language:string,diagnostics:string){
   if(/E0502/.test(diagnostics))tips.push('E0502: Paylaşımlı ve değiştirilebilir ödünç almaların kullanım sırasını kontrol et.')
   if(/E0106/.test(diagnostics))tips.push('E0106: Dönen referansın hangi girdiye bağlı olduğunu yaşam süresi parametresiyle belirt.')
   if(/E0308/.test(diagnostics))tips.push('E0308: Derleyicinin beklediği türle bulduğu türü karşılaştır.')
+ }else if(language==='python'){
+  if(/SyntaxError|IndentationError/.test(diagnostics))tips.push('Sözdizimi hatası: iki nokta, girinti ve parantezleri satır satır kontrol et.')
+  if(/NameError/.test(diagnostics))tips.push('NameError: değişkenin kullanıldığı yerde tanımlı olduğundan emin ol.')
+  if(/TypeError/.test(diagnostics))tips.push('TypeError: işlemdeki değerlerin türlerini karşılaştır.')
+  if(/KeyError/.test(diagnostics))tips.push('KeyError: anahtar yoksa get() veya in ile kontrol et.')
+  if(/ZeroDivisionError/.test(diagnostics))tips.push('ZeroDivisionError: bölmeden önce paydanın sıfır olup olmadığına bak.')
  }else{
   if(/cannot use/.test(diagnostics))tips.push('Dönüş türü ve ifadenin türü uyuşmuyor. Fonksiyon imzasını kontrol et.')
   if(/index out of range/.test(diagnostics))tips.push('Slice indekslemeden önce uzunluğu kontrol et.')
