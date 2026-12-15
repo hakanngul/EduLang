@@ -1,4 +1,4 @@
-// Test Otomasyonu Academy · 16 modül. Modül 1-2 bu dosyada, 3-7 test-automation-playwright.mjs,
+// Test Otomasyonu Academy · 22 modül (6’sı ISTQB CTFL temelli). Modül 1-2 bu dosyada, ISTQB modülleri test-automation-istqb.mjs'te, 3-7 test-automation-playwright.mjs,
 // 8-12 test-automation-api-bdd.mjs, 13-16 test-automation-advanced.mjs içinde.
 // Statik içerik: bu derslerin kodu henüz sunucuda çalıştırılmaz (bkz. docs/test-automation-academy-plan.md, MVP sınırı).
 // Kaynak sürümleri yayın öncesi doğrulanmalıdır; edition alanı bunu açıkça belirtir.
@@ -6,6 +6,7 @@ import { taLesson } from './ta-helpers.mjs';
 import { playwrightModules, playwrightLessons } from './test-automation-playwright.mjs';
 import { apiBddModules, apiBddLessons } from './test-automation-api-bdd.mjs';
 import { advancedModules, advancedLessons } from './test-automation-advanced.mjs';
+import { istqbModules, istqbLessons } from './test-automation-istqb.mjs';
 const draft = 'Taslak · TypeScript 5.9 hedefli, yayın öncesi sürüm doğrulaması bekliyor';
 const src = (title, url) => [title, url, draft];
 const pyramid = src('Practical Test Pyramid (Martin Fowler)', 'https://martinfowler.com/articles/practical-test-pyramid.html');
@@ -21,11 +22,12 @@ export const testAutomationCourses = [
   {
     id: 'test-otomasyon-temeller',
     title: 'Test Otomasyonu',
-    description: 'Test düşüncesinden TypeScript’e, Playwright ve playwright-bdd ile UI/API testlerine, kararlı testlere ve CI’a: etkinlik ve bilet rezervasyon uygulaması üzerinden 16 modül.',
+    description: 'Test düşüncesinden TypeScript’e, Playwright ve playwright-bdd ile UI/API testlerine, kararlı testlere ve CI’a: etkinlik ve bilet rezervasyon uygulaması üzerinden 22 modül (6’sı ISTQB CTFL temelli).',
     language: 'typescript',
     modules: [
       ['ta-test-dusuncesi', 'Giriş · Test düşüncesi'],
       ['ta-typescript', 'Giriş · TypeScript temelleri'],
+      ...istqbModules,
       ...playwrightModules,
       ...apiBddModules,
       ...advancedModules,
@@ -132,6 +134,7 @@ export const testAutomationLessons = [
       checks: [{ call: "await guvenliGetir(async () => 'tamam')", expected: 'tamam' }, { call: "await guvenliGetir(async () => { throw new Error('ağ') })", expected: 'hata: ağ' }, { call: "await guvenliGetir(() => Promise.reject('x'))", expected: 'hata: bilinmeyen' }],
       sources: [asyncDoc, everyday],
     }),
+  ...istqbLessons,
   ...playwrightLessons,
   ...apiBddLessons,
   ...advancedLessons,
