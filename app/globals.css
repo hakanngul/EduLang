@@ -345,3 +345,8 @@ progress::-webkit-progress-bar{background:#322a36}progress::-webkit-progress-val
 .ta-editor .console-output{background:var(--ac-editor);color:#ece8fb}
 .ta-editor .console-bar>span{color:var(--ac-text)}
 @media(min-width:1181px){.academy-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+/* Lamput Academy logo */
+.brand-logo{display:block;height:30px;width:auto}
+.site-footer .brand-logo{height:26px}
+@media(max-width:760px){.brand-logo{height:26px}}
