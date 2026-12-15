@@ -11,9 +11,10 @@ import type { TaCheck } from '@/lib/ta-playground'
 
 loader.config({ paths: { vs: '/vendor/monaco/vs' }, 'vs/nls': { availableLanguages: { '*': 'tr' } } })
 
-type Props = { lesson: string; starter: string; checks: TaCheck[]; hints: string[]; solution: string }
+type Props = { lesson: string; starter: string; checks: TaCheck[]; hints: string[]; solution: string; free?: boolean; saveProgress?: boolean }
 
-export function TsPlayground({ lesson, starter, checks, hints, solution }: Props) {
+export function TsPlayground({ lesson, starter, checks, hints, solution, free, saveProgress }: Props) {
+  const [saveNote, setSaveNote] = useState('')
   const [code, setCode] = useState(starter)
   const [results, setResults] = useState<(CaseResult | undefined)[]>([])
   const [status, setStatus] = useState<'idle' | 'running'>('idle')
@@ -73,14 +74,28 @@ export function TsPlayground({ lesson, starter, checks, hints, solution }: Props
     return { js, typeErrors: semantic.length, callsJs }
   }
 
+  // Not: sonucu tarayıcı bildirir; sunucu doğrulamaz (bkz. app/api/test-otomasyon/ilerleme/route.ts).
+  async function save(passed: boolean) {
+    if (!passed) return
+    try {
+      const res = await fetch('/api/test-otomasyon/ilerleme', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lesson, passed }) })
+      if (res.status === 401) setSaveNote('login')
+      else if (res.ok) setSaveNote('saved')
+      else setSaveNote('error')
+    } catch { setSaveNote('error') }
+  }
+
   async function run() {
+    setSaveNote('')
     setStatus('running')
     setProblem('')
     setResults(new Array(checks.length).fill(undefined))
     try {
       const { js, typeErrors, callsJs } = await compile()
       if (typeErrors) setProblem(`${typeErrors} tür uyarısı var (kod yine de çalıştırıldı).`)
-      await runChecks(js, checks.map((c, i) => ({ ...c, call: callsJs[i] })), (i, r) => setResults((prev) => { const n = [...prev]; n[i] = r; return n }))
+      const all: (CaseResult | undefined)[] = []
+      await runChecks(js, checks.map((c, i) => ({ ...c, call: callsJs[i] })), (i, r) => { all[i] = r; setResults((prev) => { const n = [...prev]; n[i] = r; return n }) })
+      if (saveProgress && !free) void save(checks.length > 0 && all.length === checks.length && all.every((r) => r?.status === 'pass'))
     } catch (e) {
       setProblem(e instanceof Error ? e.message : String(e))
       setResults([])
@@ -115,7 +130,7 @@ export function TsPlayground({ lesson, starter, checks, hints, solution }: Props
         />
       </div>
       <div className="console-bar">
-        <span><Terminal size={13} /> Vakalar {finished ? `· ${passed}/${checks.length} geçti` : ''}</span>
+        <span><Terminal size={13} /> {free ? 'Çıktı' : 'Vakalar'} {!free && finished ? `· ${passed}/${checks.length} geçti` : ''}</span>
         <div>
           <Button variant="ghost" onClick={() => { setCode(starter); setResults([]); setProblem(''); setSolutionShown(false) }}><RotateCcw size={13} /> Sıfırla</Button>
           <Button variant="primary" onClick={run} disabled={status === 'running'} data-testid="ts-run"><Play size={13} /> {status === 'running' ? 'Çalışıyor…' : 'Çalıştır'}</Button>
@@ -123,19 +138,23 @@ export function TsPlayground({ lesson, starter, checks, hints, solution }: Props
       </div>
       <div className="console-output" aria-live="polite" data-testid="ts-results">
         {problem && <p className="console-error">{problem}</p>}
-        {!problem && !done.length && <p className="console-muted">Kodu düzenle ve “Çalıştır”a bas; vakalar tarayıcıda izole bir ortamda çalışır.</p>}
+        {!problem && !done.length && <p className="console-muted">{free ? 'Kodu yaz ve “Çalıştır”a bas; console.log çıktısı burada görünür.' : 'Kodu düzenle ve “Çalıştır”a bas; vakalar tarayıcıda izole bir ortamda çalışır.'}</p>}
         {results.map((r, i) => r && (
           <div key={i} data-status={r.status}>
             <p className={r.status === 'pass' ? 'console-success' : 'console-error'}>
               {r.status === 'pass' ? <CircleCheck size={13} /> : r.status === 'timeout' ? <Timer size={13} /> : <CircleX size={13} />}
-              <code>{checks[i].call}</code>
+              {free ? <span>{r.status === 'pass' ? 'Çalıştı' : 'Hata'}</span> : <code>{checks[i].call}</code>}
             </p>
             {r.status !== 'pass' && <pre>{r.message ?? `beklenen: ${r.expected}\nbulunan: ${r.got}`}</pre>}
             {r.logs.length > 0 && <pre className="console-muted">{r.logs.join('\n')}</pre>}
           </div>
         ))}
-        {finished && <p className={passed === checks.length ? 'console-success' : 'console-muted'}>{passed === checks.length ? 'Tüm vakalar geçti 🎉' : `${checks.length - passed} vaka kaldı.`}</p>}
+        {saveNote === 'saved' && <p className="console-success">İlerlemen kaydedildi.</p>}
+        {saveNote === 'login' && <p className="console-muted">İlerlemeni kaydetmek için giriş yap.</p>}
+        {saveNote === 'error' && <p className="console-muted">İlerleme kaydedilemedi; tekrar dene.</p>}
+        {!free && finished && <p className={passed === checks.length ? 'console-success' : 'console-muted'}>{passed === checks.length ? 'Tüm vakalar geçti 🎉' : `${checks.length - passed} vaka kaldı.`}</p>}
       </div>
+      {!free && (
       <div className="console-bar">
         <span><Lightbulb size={13} /> İpucu ve çözüm</span>
         <div>
@@ -143,6 +162,7 @@ export function TsPlayground({ lesson, starter, checks, hints, solution }: Props
           {!solutionShown && <Button variant="outline" onClick={() => { setCode(solution); setSolutionShown(true) }}>Çözümü göster</Button>}
         </div>
       </div>
+      )}
       {(shownHints > 0 || solutionShown) && (
         <div className="console-output">
           {hints.slice(0, shownHints).map((h, i) => <p key={i}><Lightbulb size={13} /> {h}</p>)}
