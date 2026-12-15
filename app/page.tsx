@@ -3,9 +3,9 @@ import { ArrowRight, ArrowUpRight, BookOpen, ChevronRight, Code2, Compass, Gamep
 import { themeStyle } from '@/lib/academy-theme'
 import { AcademyShowcase } from '@/components/academy-showcase'
 import { courseLessons, db } from '@/lib/db'
-import { upcomingAcademies } from '@/lib/academies'
+import { upcomingAcademies, openAcademyCount } from '@/lib/academies'
 
-const openAcademyCount = 3
+
 
 const steps = [
  {number:'01',icon:Compass,title:'Yolunu seç',description:'İlgini çeken dili seç ve seviyene uygun derslerden başla.'},
