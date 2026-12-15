@@ -1,9 +1,9 @@
 import Link from 'next/link'
-import { ArrowUpRight, Gamepad2, Github, LayoutDashboard, Search, Terminal } from 'lucide-react'
+import { ArrowUpRight, Gamepad2, Github, LayoutDashboard, Search } from 'lucide-react'
 import { currentUser } from '@/lib/auth'
 import { AcademyMenu } from '@/components/academy-menu'
 export function Brand(){
- return <Link href="/" className="brand" aria-label="EduLang ana sayfa"><span className="brand-icon"><Terminal size={19} strokeWidth={2.7}/></span><span>edu<span className="brand-muted">lang</span><b>.</b></span></Link>
+ return <Link href="/" className="brand" aria-label="Lamput Academy ana sayfa"><img className="brand-logo" src="/brand/lamput-academy-dark.svg" alt="Lamput Academy" width={433} height={68}/></Link>
 }
 export async function Header(){
  const user = await currentUser()

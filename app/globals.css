@@ -313,3 +313,8 @@ progress::-webkit-progress-bar{background:#322a36}progress::-webkit-progress-val
 
 .academy-card-ta{background:radial-gradient(circle at 85% 15%,#5b3fa355,transparent 42%),linear-gradient(145deg,#2a2150,#1a1736 73%);border-color:#6a55b8}.academy-card-ta:hover{transform:translateY(-5px);border-color:#b7a6ff;box-shadow:0 18px 45px #150d3a8c}.academy-card-ta .academy-status-live,.academy-card-ta .academy-category,.academy-card-ta h3 span{color:#c4b6ff}.academy-card-ta .academy-status-live i{background:#8e75f0;box-shadow:0 0 10px #8e75f0}.academy-card-ta .academy-round-arrow{background:#8e75f0;color:#1a1040}.academy-card-ta p,.academy-card-ta .academy-card-foot{color:#d3cbf0}.ta-symbol{color:#c4b6ff;background:#3a2d73;border:1px solid #6a55b8}
 @media(min-width:1181px){.academy-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+/* Lamput Academy logo */
+.brand-logo{display:block;height:30px;width:auto}
+.site-footer .brand-logo{height:26px}
+@media(max-width:760px){.brand-logo{height:26px}}
