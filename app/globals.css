@@ -363,3 +363,39 @@ progress::-webkit-progress-bar{background:#322a36}progress::-webkit-progress-val
 .preview-scroll::-webkit-scrollbar{width:5px}.preview-scroll::-webkit-scrollbar-track{background:transparent}.preview-scroll::-webkit-scrollbar-thumb{background:#4a6385;border-radius:5px}.preview-scroll::-webkit-scrollbar-thumb:hover{background:#6b87b0}
 .preview-scroll>:first-child{margin-top:4px}.preview-scroll>:last-child{margin-bottom:22px}
 .preview-scroll:focus-visible{box-shadow:inset 0 0 0 1px #86aaff66}
+
+/* Hafif neon katman: her academy kendi vurgu rengini (--ac, --ac-bright; kaynak lib/academy-theme.ts) verir.
+   Nötr koyu yüzey + vurgu renkli ince glow. Rust/Go/Test Otomasyonu aynı dili kullanır. */
+.neon{--n-surface:color-mix(in srgb,var(--ac) 5%,#0f0e14);--n-line:color-mix(in srgb,var(--ac) 42%,#2a2830);--n-glow:color-mix(in srgb,var(--ac) 34%,transparent)}
+.neon .course-panel,.neon .lesson-workspace{border-color:var(--n-line);background:var(--n-surface);box-shadow:0 0 0 1px color-mix(in srgb,var(--ac) 9%,transparent),0 0 24px -8px var(--n-glow)}
+.neon .lesson-icon,.neon .course-number{border:1px solid var(--n-line);background:color-mix(in srgb,var(--ac) 16%,#0d0c12);color:var(--ac-bright);box-shadow:0 0 12px -3px var(--n-glow);text-shadow:0 0 10px var(--n-glow)}
+.neon .course-number{border-radius:8px;font-weight:700}
+.neon .course-panel-head{background:linear-gradient(90deg,color-mix(in srgb,var(--ac) 10%,transparent),transparent 70%)}
+.neon .course-row{border-top-color:color-mix(in srgb,var(--ac) 16%,#2a2830)}
+.neon .course-row:hover{background:color-mix(in srgb,var(--ac) 10%,#0f0e14);box-shadow:inset 3px 0 0 var(--ac)}
+.neon .course-row:hover h3,.neon .save-note a,.neon .source a{color:var(--ac-bright)}
+.neon .course-row p,.neon .course-panel-head p{color:#bdb8c6}
+.neon .example-code{border-color:var(--n-line);background:color-mix(in srgb,var(--ac) 4%,#0b0a0f)}
+.neon .section-label{color:var(--ac-bright);text-shadow:0 0 14px var(--n-glow)}.neon .section-label>span{background:var(--ac);box-shadow:0 0 10px var(--ac)}
+.neon .button-primary{box-shadow:0 0 20px -4px var(--n-glow),inset 0 1px #ffffff55}
+.neon .ta-editor,.neon .code-window{box-shadow:0 0 0 1px color-mix(in srgb,var(--ac) 14%,transparent),0 0 36px -10px var(--n-glow)}
+.neon .lesson-heading h1{text-shadow:0 0 28px color-mix(in srgb,var(--ac) 28%,transparent)}
+.neon .go-tabs a[aria-current=page]{box-shadow:0 0 14px -4px var(--n-glow)}
+
+/* Test Otomasyonu landing (Go landing düzeniyle aynı, vurgu rengi değişkenden) */
+.neon-landing{position:relative}.neon-landing::before{content:"";position:absolute;z-index:-1;top:0;left:8%;width:84%;height:440px;background:radial-gradient(ellipse at 45% 8%,color-mix(in srgb,var(--ac) 22%,transparent),transparent 68%);pointer-events:none}
+.ac-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,.95fr);gap:38px;align-items:center;padding:44px 0 36px}
+.ac-hero h1{font-size:clamp(2.8rem,5.6vw,5.2rem);line-height:1.04;letter-spacing:-.05em;max-width:700px;background:linear-gradient(105deg,#fff 14%,var(--ac-bright) 62%,var(--ac) 100%);background-clip:text;-webkit-text-fill-color:transparent}
+.ac-hero .page-lead{max-width:580px}.ac-actions{display:flex;gap:12px;flex-wrap:wrap;margin:28px 0}
+.ac-demo{min-width:0;padding:14px;border:1px solid var(--n-line);border-radius:20px;background:linear-gradient(145deg,color-mix(in srgb,var(--ac) 12%,#0d0c12),#0b0a10);box-shadow:0 0 44px -12px var(--n-glow)}
+.ac-demo .small{margin:12px 4px 0}
+.ac-paths{padding:34px 0 28px}.ac-paths>h2,.ac-group-title{font-size:2rem;letter-spacing:-.03em}.ac-paths>p{color:#bdb8c6}
+.ac-path-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:24px}
+.ac-path-card{display:flex;flex-direction:column;min-height:230px;padding:22px;border:1px solid var(--n-line);border-radius:17px;background:linear-gradient(155deg,color-mix(in srgb,var(--ac) 9%,#121118),#0e0d13 75%);color:inherit;text-decoration:none;transition:transform .2s,box-shadow .2s,border-color .2s}
+.ac-path-card:hover{transform:translateY(-4px);border-color:var(--ac-bright);box-shadow:0 0 28px -6px var(--n-glow)}
+.ac-path-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:11px;color:var(--ac-bright);background:color-mix(in srgb,var(--ac) 18%,#0d0c12);box-shadow:0 0 14px -3px var(--n-glow)}
+.ac-path-card small{margin-top:18px;color:var(--ac-bright);letter-spacing:.1em;font-size:10px}.ac-path-card h3{margin:8px 0;font-size:1.35rem}.ac-path-card p{color:#bdb8c6;line-height:1.55}
+.ac-path-foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:18px;color:var(--ac-bright)}
+.ac-modules{padding:24px 0 60px}.ac-group{margin-top:34px;scroll-margin-top:86px}.ac-group-title{margin-bottom:14px}
+#ogrenme-yollari,#moduller{scroll-margin-top:86px}
+@media(max-width:900px){.ac-hero{grid-template-columns:1fr}.ac-path-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:620px){.ac-path-grid{grid-template-columns:1fr}}

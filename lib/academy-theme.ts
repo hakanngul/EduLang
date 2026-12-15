@@ -16,9 +16,18 @@ export const academyThemes={
  * Açık academy renkleriyle çakışmamalı: Rust turuncu, Go cyan, Test Otomasyonu mor. */
 export const upcomingAccents={javascript:'#f2c83b',typescript:'#3b82f6',python:'#4cc38a','flutter-dart':'#ec5fa8'} as const
 
+/** Rust ve Go kendi sabit CSS'lerini korur; neon katmanı için sadece vurgu renklerini buradan okur. */
+export const coreAccents={rust:{accent:'#ff8054',bright:'#ffa585'},go:{accent:'#00add8',bright:'#67d8ef'}} as const
+
 export type AcademyThemeKey=keyof typeof academyThemes
 
 export function themeStyle(key:AcademyThemeKey):CSSProperties{
  const t=academyThemes[key]
  return {'--ac':t.accent,'--ac-bright':t.bright,'--ac-border':t.border,'--ac-bg-from':t.bgFrom,'--ac-bg-to':t.bgTo,'--ac-glow':t.glow,'--ac-chip':t.chip,'--ac-text':t.text,'--ac-on':t.onAccent,'--ac-panel':t.panel,'--ac-editor':t.editorBg,'--ac-bar':t.editorBar,'--ac-sel':t.selection} as CSSProperties
+}
+
+/** Neon katmanı (`.neon`) için --ac / --ac-bright. Tüm academy'ler tek kaynaktan okur. */
+export function neonStyle(key:AcademyThemeKey|keyof typeof coreAccents):CSSProperties{
+ if(key==='rust'||key==='go'){const a=coreAccents[key];return {'--ac':a.accent,'--ac-bright':a.bright} as CSSProperties}
+ return themeStyle(key)
 }
