@@ -452,3 +452,6 @@ body:has(.neon,.go-surface,.ta-surface,.playground,.games-page) .site-header{bac
 .pj-foot-row{display:flex;align-items:center;justify-content:space-between;font:12px var(--mono);color:var(--ac-bright)}.pj-foot-row span{display:inline-flex;align-items:center;gap:5px}
 .pj-empty{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:48px 20px;border:1px dashed #34415f;border-radius:12px;background:#0f1626b3;color:#aab3c6}.pj-empty h2{color:#fff;margin:4px 0 0}.pj-empty p{margin:0 0 10px}
 @media(max-width:760px){.pj-head{padding-top:8px}.pj-bar-row{margin-bottom:26px}.pj-grid{grid-template-columns:1fr}}
+.projects-page.neon-landing::before{left:calc(50% - 42vw);width:84vw}.projects-page.neon-landing::after{inset-inline:calc(50% - 50vw)}
+@media(max-width:760px){.projects-page.neon-landing::after{inset-inline:0}}
+html{overflow-x:clip}
