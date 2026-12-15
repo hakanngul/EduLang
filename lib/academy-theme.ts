@@ -1,0 +1,20 @@
+import type {CSSProperties} from 'react'
+
+/**
+ * Academy renk kaynağı (tek yer). Ana sayfadaki kart, academy sayfaları, ders sayfaları
+ * ve editör aynı değerleri okur. Yeni academy eklerken buraya palet ekle;
+ * kart ve sayfalar `themeStyle(key)` ile aynı değişkenleri alır.
+ * Not: Rust ve Go kendi sabit CSS'lerini kullanmaya devam eder.
+ */
+export type AcademyPalette={accent:string;bright:string;border:string;bgFrom:string;bgTo:string;glow:string;chip:string;text:string;onAccent:string;panel:string;editorBg:string;editorBar:string;selection:string}
+
+export const academyThemes={
+ 'test-automation':{accent:'#8e75f0',bright:'#c4b6ff',border:'#6a55b8',bgFrom:'#2a2150',bgTo:'#1a1736',glow:'#5b3fa3',chip:'#3a2d73',text:'#d3cbf0',onAccent:'#1a1040',panel:'#171433',editorBg:'#120f26',editorBar:'#1d1840',selection:'#4a3a8c'},
+} satisfies Record<string,AcademyPalette>
+
+export type AcademyThemeKey=keyof typeof academyThemes
+
+export function themeStyle(key:AcademyThemeKey):CSSProperties{
+ const t=academyThemes[key]
+ return {'--ac':t.accent,'--ac-bright':t.bright,'--ac-border':t.border,'--ac-bg-from':t.bgFrom,'--ac-bg-to':t.bgTo,'--ac-glow':t.glow,'--ac-chip':t.chip,'--ac-text':t.text,'--ac-on':t.onAccent,'--ac-panel':t.panel,'--ac-editor':t.editorBg,'--ac-bar':t.editorBar,'--ac-sel':t.selection} as CSSProperties
+}

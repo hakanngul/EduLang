@@ -8,6 +8,7 @@ import { CopyCode } from '@/components/copy-code'
 import { CodeEditor } from '@/components/editor'
 import { TsPlayground } from '@/components/ts-playground'
 import { isPlaygroundLesson, parseChecks } from '@/lib/ta-playground'
+import { themeStyle } from '@/lib/academy-theme'
 import { goPathOrder } from '@/lib/go-paths'
 export default async function LessonPage({params}:{params:Promise<{slug:string}>}){
  const {slug}=await params
@@ -31,7 +32,7 @@ export default async function LessonPage({params}:{params:Promise<{slug:string}>
  const taChecks=isTa?parseChecks(lesson.tests):[]
  const taPlayground=isTa&&isPlaygroundLesson(slug,taChecks)
  const done=user&&await db.lessonProgress.findUnique({where:{userId_lessonId:{userId:user.id,lessonId:slug}}})
- return <div className={`shell interior lesson-page${isGo ? " go-surface" : ""}${lesson.frameworkExample ? " framework-lesson" : ""}`}>
+ return <div className={`shell interior lesson-page${isGo ? " go-surface" : ""}${isTa ? " ta-surface" : ""}${lesson.frameworkExample ? " framework-lesson" : ""}`} style={isTa?themeStyle('test-automation'):undefined}>
   <Link className="back-link" href={courseUrl}><ArrowLeft size={15}/> {lesson.module.course.title}</Link>
   <div className="lesson-heading"><div className="eyebrow section-label"><span/> DERS {String(index+1).padStart(2,'0')}</div><h1>{lesson.title}</h1><p className="page-lead">{lesson.summary}</p><div className="lesson-meta"><span><Clock3 size={15}/> {lesson.minutes} dk</span><span>+{lesson.xp} XP</span>{done&&<span className="console-success"><Check size={15}/> Tamamlandı</span>}</div></div>
   <div className="lesson-layout"><article className="lesson-copy"><h2>Konu anlatımı</h2>{lesson.explanation.split(/\n\n+/).map((paragraph,index)=><p key={index} className="lesson-paragraph">{paragraph}</p>)}<h3><Target size={18}/> Öğrenme hedefleri</h3><ul>{lesson.objectives.map(x=><li key={x}>{x}</li>)}</ul>{lesson.frameworkExample&&<section className="framework-walkthrough" aria-label="Yerel framework örneği"><div className="framework-heading"><h3><BookOpen size={18}/> {framework} kod parçası</h3><CopyCode code={lesson.frameworkExample}/></div>{lesson.frameworkNotes&&<p>{lesson.frameworkNotes}</p>}<pre className="example-code"><code>{lesson.frameworkExample}</code></pre></section>}<h3><BookOpen size={18}/> {lesson.frameworkExample?`Tarayıcı için ${isGo?'Go':'Rust'} örneği`:'Kod örneği'}</h3><pre className="example-code">{lesson.example}</pre><details><summary><Lightbulb size={17}/> İpuçları</summary><ul>{lesson.hints.map(x=><li key={x}>{x}</li>)}</ul></details><details><summary><Check size={17}/> Çözüm açıklaması</summary><p>{solutionText}</p>{solutionCode&&<pre className="example-code">{solutionCode.replace(/\n```$/u,'')}</pre>}</details><h3>Dokümantasyon</h3>{lesson.sources.map(s=><div key={s.id} className="source"><a href={s.url} target="_blank" rel="noreferrer">{s.title} <ArrowUpRight size={14}/></a><small>{s.edition} · {s.verifiedAt.toLocaleDateString('tr-TR',{timeZone:'UTC'})}</small></div>)}</article>
