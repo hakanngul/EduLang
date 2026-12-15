@@ -1,17 +1,17 @@
 import Link from 'next/link'
-import { ArrowRight, ArrowUpRight, BookOpen, ChevronRight, Code2, Compass, Gamepad2, Layers3, Sparkles, Terminal, Trophy } from 'lucide-react'
-import { themeStyle } from '@/lib/academy-theme'
+import { ArrowRight, ArrowUpRight, Gamepad2 } from 'lucide-react'
+import { coreAccents, academyThemes } from '@/lib/academy-theme'
 import { AcademyShowcase } from '@/components/academy-showcase'
 import { courseLessons, db } from '@/lib/db'
 import { upcomingAcademies } from '@/lib/academies'
 
-const openAcademyCount = 3
-
 const steps = [
- {number:'01',icon:Compass,title:'Yolunu seç',description:'İlgini çeken dili seç ve seviyene uygun derslerden başla.'},
- {number:'02',icon:Code2,title:'Kod yazarak öğren',description:'Açıklamayı oku, örneği değiştir ve editörde kendin dene.'},
- {number:'03',icon:Trophy,title:'İlerlemeni gör',description:'Testleri geç, projeleri tamamla ve öğrendiklerini tekrar et.'},
+ {title:'Yolunu seç',description:'İlgini çeken dili seç ve seviyene uygun derslerden başla.'},
+ {title:'Kod yazarak öğren',description:'Açıklamayı oku, örneği değiştir ve editörde kendin dene.'},
+ {title:'İlerlemeni gör',description:'Testleri geç, projeleri tamamla ve öğrendiklerini tekrar et.'},
 ]
+
+type Row = {id:string;name:string;href?:string;accent:string;category:string;description:string;meta:string}
 
 export default async function Home(){
  const [lessons,totalLessons,courses,projects,goLessons,academyLanguages,rustLessons,rustProjects,gameCount,taLessons,taModules] = await Promise.all([
@@ -27,35 +27,44 @@ export default async function Home(){
   db.lesson.count({where:{module:{course:{language:'typescript'}}}}),
   db.module.count({where:{course:{language:'typescript'}}}),
  ])
- return <div className="platform-home">
-  <section className="platform-hero"><div className="shell platform-hero-grid">
-   <div className="platform-hero-copy"><div className="platform-kicker"><span className="platform-kicker-dot"/> YENİ NESİL ÖĞRENME ALANI <span className="platform-kicker-line"/> EDULANG</div>
-    <h1>Bir dil seç.<br/><span>Yeni bir dünya</span><br/>inşa et.</h1>
-    <p>Programlama dillerini okuyarak değil, kod yazarak öğren. Her Academy; Türkçe anlatım, gerçek alıştırmalar ve adım adım ilerleyen bir öğrenme yolu sunar.</p>
-    <div className="platform-hero-actions"><Link className="button platform-primary" href="/dersler">Öğrenmeye Başla <ArrowRight size={17}/></Link><a className="button platform-secondary" href="#akademiler">Akademileri keşfet <ChevronRight size={17}/></a></div>
-    <div className="platform-hero-proof"><span className="proof-icons"><i>R</i><i>Go</i><i>Py</i></span><span><strong>Rust ve Go Academy</strong> şimdi açık</span></div>
+ // Satır rengi = academy sayfasının vurgu rengi (tek kaynak: lib/academy-theme.ts).
+ const rows:Row[] = [
+  {id:'rust',name:'Rust',href:'/rust',accent:coreAccents.rust.accent,category:'Sistem programlama',description:'Ownership’den async’e, temellerden gerçek web projelerine.',meta:`${rustLessons} ders · ${rustProjects} proje`},
+  {id:'go',name:'Go',href:'/go',accent:coreAccents.go.accent,category:'Servisler ve eşzamanlılık',description:'Goroutine’lerden HTTP servislerine. Gin, Echo, Chi ve Fiber ile tanış.',meta:`${goLessons} ders`},
+  {id:'test-otomasyon',name:'Test Otomasyonu',href:'/test-otomasyon',accent:academyThemes['test-automation'].accent,category:'Playwright, BDD, ISTQB',description:'Test düşüncesinden Playwright, BDD ve CI’a. Testleri TypeScript ile yaz.',meta:`${taModules} modül · ${taLessons} ders`},
+  ...upcomingAcademies.map(a=>({id:a.id,name:a.title[0],accent:a.accent,category:a.category.toLowerCase().replace(/^./,c=>c.toUpperCase()),description:a.description,meta:'Yakında'})),
+ ]
+ return <div className="hm">
+  <section className="shell hm-intro">
+   <h1>Programlamayı okuyarak değil, yazarak öğren.</h1>
+   <div className="hm-intro-side">
+    <p>Her Academy Türkçe anlatım, kendi editöründe çalıştırdığın alıştırmalar ve adım adım ilerleyen bir yol sunar. Aşağıdan bir dil seç.</p>
+    <Link className="button platform-primary" href="/dersler">Derslere göz at <ArrowRight size={16}/></Link>
    </div>
-   <div className="academy-preview" aria-label="Akademi seçimi önizlemesi"><div className="preview-top"><span><Layers3 size={15}/> EDULANG / AKADEMİLER</span><span className="preview-live"><i/> CANLI</span></div><div className="preview-intro"><span className="preview-overline">ÖĞRENME ALANIN</span><h2>Hangi dili keşfedeceksin?</h2><p>Bir Academy seç, ilk satırından gerçek projelere ilerle.</p></div>
-    <div className="preview-scroll" tabIndex={0} role="region" aria-label="Academy listesi"><Link href="/rust" className="preview-rust"><span className="academy-symbol rust-symbol">R</span><span><small>ÖĞRENMEYE AÇIK</small><strong>Rust Academy</strong><em>Güvenli sistemler. Güçlü temeller.</em></span><ArrowUpRight size={19}/></Link>
-    <Link href="/go" className="preview-future"><span className="academy-symbol go-symbol">Go</span><span>Go Academy</span><small>AÇIK ↗</small></Link><Link href="/test-otomasyon" className="preview-future" style={themeStyle('test-automation')}><span className="academy-symbol ta-symbol">TS</span><span>Test Otomasyonu</span><small>ÖNİZLEME ↗</small></Link>{upcomingAcademies.map(a=><div className="preview-future" key={a.id} aria-disabled="true" style={{'--acc':a.accent} as React.CSSProperties}><span className="academy-symbol soon-symbol">{a.symbol}</span><span>{a.name}</span><small>YAKINDA</small></div>)}</div><div className="preview-bottom"><span><Terminal size={14}/> Öğrenme, ilk kod satırınla başlar.</span><span>↗</span></div>
-   </div>
-  </div><div className="platform-hero-glow"/></section>
-
-  <section className="platform-proof"><div className="shell platform-proof-inner"><div><span className="proof-mark"><BookOpen size={19}/></span><strong>{totalLessons}</strong><span>uygulamalı ders</span></div><div><span className="proof-mark"><Layers3 size={19}/></span><strong>{courses}</strong><span>öğrenme yolu</span></div><div><span className="proof-mark"><Code2 size={19}/></span><strong>{projects}</strong><span>uygulamalı proje</span></div><p>Tek platform.<br/><b>Öğrenmek için sınırsız merak.</b></p></div></section>
-
-  <section id="akademiler" className="shell platform-section academies-section"><div className="platform-section-head"><div><div className="platform-eyebrow"><span/> AKADEMİLER</div><h2>Bir sonraki becerini seç.</h2><p>Her dil için kendine özgü bir yol. Aynı uygulamalı öğrenme deneyimi.</p></div><span className="catalog-count">{String(openAcademyCount).padStart(2,'0')} AÇIK · {String(upcomingAcademies.length).padStart(2,'0')} YAKINDA</span></div>
-   <div className="academy-grid"><Link href="/rust" className="academy-card academy-card-rust"><div className="academy-card-top"><span className="academy-symbol rust-symbol">R</span><span className="academy-status academy-status-live"><i/> ŞİMDİ AÇIK</span></div><div className="academy-card-body"><span className="academy-category">SİSTEM PROGRAMLAMA</span><h3>Rust<br/>Academy<span>.</span></h3><p>Ownership’den async’e, temellerden gerçek web projelerine. Rust’ı yazarak öğren.</p></div><div className="academy-card-foot"><span>{rustLessons} ders · {rustProjects} proje</span><span className="academy-round-arrow"><ArrowUpRight size={19}/></span></div></Link>
-    <Link href="/go" className="academy-card academy-card-future academy-card-go"><div className="academy-card-top"><span className="academy-symbol go-symbol">Go</span><span className="academy-status academy-status-live"><i/> ŞİMDİ AÇIK</span></div><div className="academy-card-body"><span className="academy-category">SERVİSLER VE EŞZAMANLILIK</span><h3>Go<br/>Academy<span>.</span></h3><p>Go temellerinden goroutine ve HTTP servislerine. Gin, Echo, Chi ve Fiber ile tanış.</p></div><div className="academy-card-foot"><span>{goLessons} uygulamalı ders</span><span className="academy-round-arrow"><ArrowUpRight size={19}/></span></div></Link>
-    <Link href="/test-otomasyon" className="academy-card academy-card-future academy-card-ta" style={themeStyle('test-automation')}><div className="academy-card-top"><span className="academy-symbol ta-symbol">TS</span><span className="academy-status academy-status-live"><i/> ŞİMDİ AÇIK</span></div><div className="academy-card-body"><span className="academy-category">PLAYWRIGHT · BDD · ISTQB</span><h3>Test<br/>Otomasyonu<span>.</span></h3><p>Test düşüncesi ve ISTQB temellerinden Playwright, BDD ve CI’a. Testleri TypeScript ile yaz.</p></div><div className="academy-card-foot"><span>{taModules} modül · {taLessons} ders</span><span className="academy-round-arrow"><ArrowUpRight size={19}/></span></div></Link>
-    {upcomingAcademies.map(academy=><article className="academy-card academy-card-future academy-card-soon" key={academy.id} aria-disabled="true" style={{'--acc':academy.accent} as React.CSSProperties}><div className="academy-card-top"><span className="academy-symbol soon-symbol">{academy.symbol}</span><span className="academy-status">YAKINDA</span></div><div className="academy-card-body"><span className="academy-category">{academy.category}</span><h3>{academy.title[0]}<br/>{academy.title[1]}<span>.</span></h3><p>{academy.description}</p></div><div className="academy-card-foot"><span>Hazırlık aşamasında</span><span className="future-dot">●</span></div></article>)}</div>
   </section>
 
-  <section className="platform-method"><div className="shell platform-section"><div className="platform-section-head"><div><div className="platform-eyebrow"><span/> NASIL ÇALIŞIR?</div><h2>Oku. Yaz. Çalıştır. Öğren.</h2><p>İzlemekle kalma; her konuyu kendi kodunla uygula.</p></div></div><div className="method-grid">{steps.map(({number,icon:Icon,title,description})=><div className="method-step" key={number}><span className="method-number">{number}</span><span className="method-icon"><Icon size={21}/></span><h3>{title}</h3><p>{description}</p></div>)}</div></div></section>
+  <section id="akademiler" className="shell" aria-label="Academy listesi">
+   <ul className="hm-index">{rows.map((r,i)=>{
+    const body=<>
+     <span className="hm-name">{r.name}</span>
+     <span className="hm-info"><b>{r.category}</b><span>{r.description}</span></span>
+     <span className="hm-meta">{r.href?<>{r.meta}<ArrowUpRight size={20} aria-hidden="true"/></>:r.meta}</span>
+    </>
+    const style={'--acc':r.accent,'--i':i} as React.CSSProperties
+    return <li key={r.id} style={style}>{r.href?<Link href={r.href} className="hm-row hm-open">{body}</Link>:<div className="hm-row hm-soon">{body}</div>}</li>
+   })}</ul>
+   <p className="hm-count">Şu an {totalLessons} uygulamalı ders, {courses} öğrenme yolu ve {projects} proje var.</p>
+  </section>
 
-  <section className="shell platform-games"><div className="platform-games-copy"><span><Gamepad2 size={16}/> MİNİ OYUNLAR</span><h2>Kodunla bir tur oyna.</h2><p>Çıktıyı tahmin et, derleyici hatasını bul ve ownership yolunu çöz. {gameCount} kısa görevde öğrendiklerini pekiştir.</p></div><Link href="/oyunlar" className="button platform-primary">Oyunları keşfet <ArrowRight size={16}/></Link></section>
+  <section className="shell hm-steps" aria-labelledby="hm-steps-title">
+   <h2 id="hm-steps-title">Oku. Yaz. Çalıştır. Öğren.</h2>
+   <ol>{steps.map((s,i)=><li key={s.title}><span>{i+1}</span><h3>{s.title}</h3><p>{s.description}</p></li>)}</ol>
+  </section>
+
+  <section className="shell platform-games"><div className="platform-games-copy"><span><Gamepad2 size={16}/> Mini oyunlar</span><h2>Kodunla bir tur oyna.</h2><p>Çıktıyı tahmin et, derleyici hatasını bul ve ownership yolunu çöz. {gameCount} kısa görevde öğrendiklerini pekiştir.</p></div><Link href="/oyunlar" className="button platform-primary">Oyunları keşfet <ArrowRight size={16}/></Link></section>
 
   <AcademyShowcase availableLanguages={academyLanguages.map(course=>course.language)}/>
 
-  <section className="shell platform-final"><div className="platform-final-inner"><div><span><Sparkles size={16}/> ÖĞRENME YOLCULUĞUN BAŞLIYOR</span><h2>İlk satırı bugün yaz.</h2><p>Bir Academy ile başla. Gerisini merakın getirsin.</p></div><Link className="button platform-primary" href={lessons[0]?`/dersler/${lessons[0].slug}`:'/dersler'}>İlk derse geç <ArrowRight size={17}/></Link></div></section>
+  <section className="shell hm-final"><h2>İlk satırı bugün yaz.</h2><Link className="button platform-primary" href={lessons[0]?`/dersler/${lessons[0].slug}`:'/dersler'}>İlk derse geç <ArrowRight size={17}/></Link></section>
  </div>
 }
