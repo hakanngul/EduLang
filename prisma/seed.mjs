@@ -38,6 +38,8 @@ try {
  for (const course of testAutomationCourses) {
    const data={title:course.title,description:course.description,language:course.language};
    await db.course.upsert({where:{id:course.id},create:{id:course.id,...data},update:data});
+   // (courseId, position) benzersiz: araya modül eklenince eski sıralar çakışmasın diye önce geçici olarak kaydır.
+   await db.module.updateMany({where:{courseId:course.id,position:{lt:1000}},data:{position:{increment:1000}}});
    for (const [index,[id,title]] of course.modules.entries()) {
      const moduleData={courseId:course.id,title,position:index+1};
      await db.module.upsert({where:{id},create:{id,...moduleData},update:moduleData});
