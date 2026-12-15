@@ -1,6 +1,11 @@
-// Test Otomasyonu Academy · Modül 1 (Test düşüncesi) ve Modül 2 (TypeScript temelleri).
+// Test Otomasyonu Academy · 16 modül. Modül 1-2 bu dosyada, 3-7 test-automation-playwright.mjs,
+// 8-12 test-automation-api-bdd.mjs, 13-16 test-automation-advanced.mjs içinde.
 // Statik içerik: bu derslerin kodu henüz sunucuda çalıştırılmaz (bkz. docs/test-automation-academy-plan.md, MVP sınırı).
 // Kaynak sürümleri yayın öncesi doğrulanmalıdır; edition alanı bunu açıkça belirtir.
+import { taLesson } from './ta-helpers.mjs';
+import { playwrightModules, playwrightLessons } from './test-automation-playwright.mjs';
+import { apiBddModules, apiBddLessons } from './test-automation-api-bdd.mjs';
+import { advancedModules, advancedLessons } from './test-automation-advanced.mjs';
 const draft = 'Taslak · TypeScript 5.9 hedefli, yayın öncesi sürüm doğrulaması bekliyor';
 const src = (title, url) => [title, url, draft];
 const pyramid = src('Practical Test Pyramid (Martin Fowler)', 'https://martinfowler.com/articles/practical-test-pyramid.html');
@@ -15,27 +20,18 @@ const asyncDoc = src('MDN · async function', 'https://developer.mozilla.org/en-
 export const testAutomationCourses = [
   {
     id: 'test-otomasyon-temeller',
-    title: 'Test Otomasyonu Temelleri',
-    description: 'Test düşüncesinden TypeScript temellerine: Playwright ve playwright-bdd öncesi sağlam zemin. Etkinlik ve bilet rezervasyon uygulaması üzerinden ilerle.',
+    title: 'Test Otomasyonu',
+    description: 'Test düşüncesinden TypeScript’e, Playwright ve playwright-bdd ile UI/API testlerine, kararlı testlere ve CI’a: etkinlik ve bilet rezervasyon uygulaması üzerinden 16 modül.',
     language: 'typescript',
     modules: [
       ['ta-test-dusuncesi', 'Giriş · Test düşüncesi'],
       ['ta-typescript', 'Giriş · TypeScript temelleri'],
+      ...playwrightModules,
+      ...apiBddModules,
+      ...advancedModules,
     ],
   },
 ];
-
-function taLesson(moduleId, slug, title, summary, explanation, objectives, config) {
-  const { exercise, starter, hints, solutionText, solutionCode, example, checks, sources, minutes = 20 } = config;
-  return {
-    moduleId, slug, title, summary, minutes, xp: 40, explanation, objectives, example,
-    exercise, starter, hints,
-    solution: `${solutionText}\n\n\`\`\`ts\n${solutionCode}\n\`\`\``,
-    // Statik ders: sunucu tarafı değerlendirme yok. checks yalnızca ileride runner eklendiğinde kullanılacak beklentileri belgeler.
-    tests: { mode: 'static', checks },
-    sources,
-  };
-}
 
 export const testAutomationLessons = [
   taLesson('ta-test-dusuncesi', 'ta-test-piramidi', 'Test piramidi ve UI/API sınırı',
@@ -136,4 +132,7 @@ export const testAutomationLessons = [
       checks: [{ call: "await guvenliGetir(async () => 'tamam')", expected: 'tamam' }, { call: "await guvenliGetir(async () => { throw new Error('ağ') })", expected: 'hata: ağ' }, { call: "await guvenliGetir(() => Promise.reject('x'))", expected: 'hata: bilinmeyen' }],
       sources: [asyncDoc, everyday],
     }),
+  ...playwrightLessons,
+  ...apiBddLessons,
+  ...advancedLessons,
 ];

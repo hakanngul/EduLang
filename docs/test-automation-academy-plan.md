@@ -1,6 +1,6 @@
 # Test Otomasyonu Academy · TypeScript, Playwright ve playwright-bdd
 
-**Durum:** Uygulama planı; bu belge kod değişikliği veya açılmış kurs değildir. 13.12.2026 tarihinde resmî belgeler ve npm kararlı etiketleri kontrol edilerek hazırlandı.
+**Durum:** Müfredat içeriği yazıldı (16 modül, 53 statik ders; `prisma/test-automation-*.mjs`, `node scripts/check-test-automation.mjs` ile doğrulanır). Çalıştırıcı, çok dosyalı editör ve ilerleme kaydı henüz yok; dersler statik önizleme olarak yayımlanır. 13.12.2026 tarihinde resmî belgeler ve npm kararlı etiketleri kontrol edilerek hazırlandı.
 
 ## Amaç ve kapsam
 

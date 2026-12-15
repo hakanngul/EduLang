@@ -36,3 +36,5 @@ jobs:
       - run: npx prisma generate
       - run: npm run typecheck
       - run: npm run build
+      - name: Test Otomasyonu içerik denetimi
+        run: node scripts/check-test-automation.mjs
