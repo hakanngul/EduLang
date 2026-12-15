@@ -1,6 +1,6 @@
 # Test Otomasyonu Academy · TypeScript, Playwright ve playwright-bdd
 
-**Durum:** Müfredat içeriği yazıldı (22 modül, 66 statik ders; ISTQB CTFL v4.0 temelli 6 modül/13 ders `test-automation-istqb.mjs`, taslak; `prisma/test-automation-*.mjs`, `node scripts/check-test-automation.mjs` ile doğrulanır). Çalıştırıcı, çok dosyalı editör ve ilerleme kaydı henüz yok; dersler statik önizleme olarak yayımlanır. 13.12.2026 tarihinde resmî belgeler ve npm kararlı etiketleri kontrol edilerek hazırlandı.
+**Durum:** Müfredat içeriği yazıldı (23 modül, 89 statik ders; ISTQB CTFL v4.0.1 temelli 7 modül/36 ders `test-automation-istqb*.mjs`, bölüm/öğrenme hedefi etiketli, bkz. `docs/istqb-verification.md`; `prisma/test-automation-*.mjs`, `node scripts/check-test-automation.mjs` ile doğrulanır). Çalıştırıcı, çok dosyalı editör ve ilerleme kaydı henüz yok; dersler statik önizleme olarak yayımlanır. 13.12.2026 tarihinde resmî belgeler ve npm kararlı etiketleri kontrol edilerek hazırlandı.
 
 ## Amaç ve kapsam
 

@@ -45,6 +45,8 @@ try {
      await db.module.upsert({where:{id},create:{id,...moduleData},update:moduleData});
    }
  }
+ // (moduleId, position) benzersiz: ders sırası değişince/araya ders eklenince çakışmasın diye önce geçici olarak kaydır.
+ for (const course of testAutomationCourses) await db.lesson.updateMany({where:{module:{courseId:course.id},position:{lt:1000}},data:{position:{increment:1000}}});
  const taPositions=new Map();
  for (const {slug,sources,tests,...fields} of testAutomationLessons) {
    const position=(taPositions.get(fields.moduleId)??0)+1;
