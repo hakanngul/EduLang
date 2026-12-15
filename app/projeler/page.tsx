@@ -5,8 +5,8 @@ import {currentUser} from '@/lib/auth'
 import {neonStyle,type AcademyThemeKey,coreAccents} from '@/lib/academy-theme'
 type NeonKey=AcademyThemeKey|keyof typeof coreAccents
 export const metadata={title:'Uygulamalı projeler'}
-const academies:{key:string;label:string;theme:NeonKey}[]=[{key:'rust',label:'Rust',theme:'rust'},{key:'go',label:'Go',theme:'go'}]
-const themeFor=(language:string):NeonKey=>language==='go'?'go':'rust'
+const academies:{key:string;label:string;theme:NeonKey}[]=[{key:'rust',label:'Rust',theme:'rust'},{key:'go',label:'Go',theme:'go'},{key:'test-otomasyon',label:'Test Otomasyonu',theme:'test-automation'}]
+const themeFor=(language:string):NeonKey=>language==='go'?'go':language==='typescript'?'test-automation':'rust'
 export default async function ProjectsPage({searchParams}:{searchParams:Promise<{akademi?:string}>}){
  const {akademi}=await searchParams
  const [user,all]=await Promise.all([currentUser(),db.project.findMany({include:{steps:true,course:{select:{title:true,language:true}}},orderBy:{title:'asc'}})])
@@ -15,7 +15,7 @@ export default async function ProjectsPage({searchParams}:{searchParams:Promise<
  const groups=academies.filter(a=>!active||a.key===active.key).map(a=>({...a,items:all.filter(p=>themeFor(p.course.language)===a.theme)})).filter(g=>g.items.length>0)
  const totalSteps=all.reduce((n,p)=>n+p.steps.length,0)
  const doneSteps=all.reduce((n,p)=>n+p.steps.filter(s=>completed.has(s.lessonId)).length,0)
- const countOf=(key:string)=>all.filter(p=>themeFor(p.course.language)===key).length
+ const countOf=(theme:NeonKey)=>all.filter(p=>themeFor(p.course.language)===theme).length
  return <main className="shell interior projects-page neon neon-landing" style={neonStyle('rust')}>
   <header className="pj-head">
    <div className="eyebrow section-label"><span/> EDULANG / UYGULAMALI PROJELER</div>
@@ -25,7 +25,7 @@ export default async function ProjectsPage({searchParams}:{searchParams:Promise<
   <div className="pj-bar-row">
    <nav className="pj-tabs" aria-label="Academy filtresi">
     <Link href="/projeler" aria-current={active?undefined:'page'}>Tümü <small>{all.length}</small></Link>
-    {academies.map(a=><Link key={a.key} href={`/projeler?akademi=${a.key}`} aria-current={active?.key===a.key?'page':undefined} style={neonStyle(a.theme)}>{a.label} <small>{countOf(a.key)}</small></Link>)}
+    {academies.map(a=><Link key={a.key} href={`/projeler?akademi=${a.key}`} aria-current={active?.key===a.key?'page':undefined} style={neonStyle(a.theme)}>{a.label} <small>{countOf(a.theme)}</small></Link>)}
    </nav>
    <p className="pj-summary">{all.length} proje · {totalSteps} adım{user?` · ${doneSteps} tamamlandı`:''}</p>
   </div>
