@@ -29,7 +29,7 @@ export function TsPlayground({ lesson, starter, checks, hints, solution }: Props
       module: monaco.languages.typescript.ModuleKind.CommonJS,
       strict: true,
       allowNonTsExtensions: true,
-      lib: ['es2022', 'dom'],
+      lib: ['es2022', 'dom', 'dom.iterable'],
     })
   }
 
