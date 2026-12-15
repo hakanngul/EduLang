@@ -2,6 +2,8 @@
 // Statik içerik: kod sunucuda çalıştırılmaz. Anlatımlar özgün Türkçe metindir; müfredat metninden kopya değildir.
 // Müfredat sürümü ve terimler yayın öncesi resmî ISTQB CTFL belgesiyle doğrulanmalıdır (bkz. edition alanı).
 import { r, taLesson } from './ta-helpers.mjs';
+import { tagExisting } from './istqb-helpers.mjs';
+import { istqbMoreLessons } from './test-automation-istqb-more.mjs';
 
 export const istqbModules = [
   ['ta-istqb-temeller', 'ISTQB · Test temelleri'],
@@ -9,17 +11,15 @@ export const istqbModules = [
   ['ta-istqb-statik', 'ISTQB · Statik test'],
   ['ta-istqb-kara-kutu', 'ISTQB · Test teknikleri: kara kutu'],
   ['ta-istqb-beyaz-deneyim', 'ISTQB · Beyaz kutu ve deneyim temelli'],
+  ['ta-istqb-isbirligi', 'ISTQB · İş birliği temelli yaklaşımlar'],
   ['ta-istqb-yonetim', 'ISTQB · Test yönetimi ve araçlar'],
 ];
 
-const draft = 'Taslak · ISTQB CTFL v4.0 hedefli, yayın öncesi müfredat doğrulaması bekliyor';
-const syllabus = ['ISTQB · Certified Tester Foundation Level (CTFL) v4.0', 'https://www.istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0', draft];
-const glossary = ['ISTQB Glossary', 'https://glossary.istqb.org/', draft];
 
 const L = (moduleId, slug, title, summary, explanation, objectives, cfg) =>
-  taLesson(moduleId, slug, title, summary, explanation, objectives, { sources: [syllabus, glossary], ...cfg });
+  taLesson(moduleId, slug, title, summary, explanation, objectives, { sources: [], ...cfg });
 
-export const istqbLessons = [
+const baseLessons = [
   // ---------- 1. Test temelleri ----------
   L('ta-istqb-temeller', 'ta-istqb-hata-kusur-ariza', 'Hata, kusur ve arıza',
     'İnsan hatası, koddaki kusur ve çalışırken görülen arızayı ayır.',
@@ -336,3 +336,39 @@ export function otomasyonAdaylari(testler: Test[]): string[] {
       checks: [{ call: "otomasyonAdaylari([{ad:'odeme',tekrar:10,kararli:true,riskli:true},{ad:'tema',tekrar:1,kararli:true,riskli:false},{ad:'giris',tekrar:5,kararli:false,riskli:true}])", expected: ['odeme'] }, { call: 'otomasyonAdaylari([])', expected: [] }],
     }),
 ];
+
+// Mevcut 13 dersin ISTQB etiketi (kaynak: CTFL v4.0.1 içindekiler ve öğrenme hedefleri, 15.12.2026).
+const baseMeta = {
+  'ta-istqb-hata-kusur-ariza': { section: '1.2.3', lo: ['FL-1.2.3'], k: 'K2', verified: true },
+  'ta-istqb-yedi-ilke': { section: '1.3', lo: ['FL-1.3.1'], k: 'K2', verified: true },
+  'ta-istqb-test-seviyeleri': { section: '2.2.1', lo: ['FL-2.2.1'], k: 'K2', verified: true },
+  'ta-istqb-dogrulama-regresyon': { section: '2.2.3', lo: ['FL-2.2.3'], k: 'K2', verified: true },
+  'ta-istqb-statik-dinamik': { section: '3.1', lo: ['FL-3.1.2', 'FL-3.1.3'], k: 'K2', verified: true },
+  'ta-istqb-gozden-gecirme': { section: '3.2.2', lo: ['FL-3.2.2'], k: 'K2', verified: true },
+  'ta-istqb-esdeger-sinir': { section: '4.2.1 · 4.2.2', lo: ['FL-4.2.1', 'FL-4.2.2'], k: 'K3', verified: true },
+  'ta-istqb-karar-durum': { section: '4.2.3 · 4.2.4', lo: ['FL-4.2.3', 'FL-4.2.4'], k: 'K3', verified: true },
+  'ta-istqb-kapsam': { section: '4.3.1 · 4.3.2', lo: ['FL-4.3.1', 'FL-4.3.2'], k: 'K2', verified: true },
+  'ta-istqb-deneyim-temelli': { section: '4.4', lo: ['FL-4.4.1', 'FL-4.4.2', 'FL-4.4.3'], k: 'K2', verified: true },
+  'ta-istqb-risk': { section: '5.2.1 · 5.2.3', lo: ['FL-5.2.1', 'FL-5.2.3'], k: 'K1-K2', verified: true },
+  'ta-istqb-tahmin': { section: '5.1.4', lo: ['FL-5.1.4'], k: 'K3', verified: true },
+  'ta-istqb-otomasyon-adayi': { section: '6.2', lo: ['FL-6.2.1'], k: 'K1', verified: false },
+};
+
+// Ders sırası syllabus bölüm sırasını izler. Modül içi pozisyon bu sıradan türetilir (seed bunun için pozisyonları kaydırır).
+const order = [
+  'ta-istqb-test-amaclari', 'ta-istqb-hata-kusur-ariza', 'ta-istqb-yedi-ilke', 'ta-istqb-test-faaliyetleri', 'ta-istqb-roller-bagimsizlik',
+  'ta-istqb-sdlc-shift-left', 'ta-istqb-test-seviyeleri', 'ta-istqb-test-turleri', 'ta-istqb-dogrulama-regresyon', 'ta-istqb-bakim-testi',
+  'ta-istqb-statik-dinamik', 'ta-istqb-gozden-gecirme', 'ta-istqb-gozden-gecirme-turleri',
+  'ta-istqb-esdeger-sinir', 'ta-istqb-ep-kapsam', 'ta-istqb-bva-iki-uc', 'ta-istqb-karar-durum', 'ta-istqb-karar-tablosu-kapsam', 'ta-istqb-durum-gecisi-kapsam',
+  'ta-istqb-kapsam', 'ta-istqb-deyim-dal-hesabi', 'ta-istqb-deneyim-temelli', 'ta-istqb-kesif-oturumu',
+  'ta-istqb-kullanici-hikayesi', 'ta-istqb-kabul-kriterleri', 'ta-istqb-atdd',
+  'ta-istqb-tahmin', 'ta-istqb-giris-cikis', 'ta-istqb-onceliklendirme', 'ta-istqb-piramit-ceyrek',
+  'ta-istqb-risk', 'ta-istqb-proje-urun-riski', 'ta-istqb-metrikler-rapor', 'ta-istqb-hata-raporu',
+  'ta-istqb-otomasyon-adayi', 'ta-istqb-otomasyon-fayda-risk',
+];
+
+for (const l of baseLessons) tagExisting(l, baseMeta[l.slug]);
+const all = [...baseLessons, ...istqbMoreLessons];
+const bySlug = new Map(all.map((l) => [l.slug, l]));
+if (order.length !== all.length || order.some((s) => !bySlug.has(s))) throw new Error('ISTQB ders sırası ile ders listesi uyuşmuyor');
+export const istqbLessons = order.map((s) => bySlug.get(s));

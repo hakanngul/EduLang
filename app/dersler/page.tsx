@@ -5,6 +5,7 @@ import { PathNavigation } from '@/components/path-navigation'
 import { courseProjects, localTutorials, pathHref, selectedPath } from '@/lib/paths'
 import { currentUser } from '@/lib/auth'
 import { neonStyle } from '@/lib/academy-theme'
+import { parseIstqbTag } from '@/lib/ta-istqb'
 
 export const metadata = { title: 'Dersler' }
 
@@ -16,7 +17,7 @@ export default async function LessonsPage({searchParams}:{searchParams:Promise<{
    where: { id },
    include: { modules: { orderBy: { position: 'asc' }, include: {
     lessons: { orderBy: { position: 'asc' }, select: {
-     slug: true, title: true, summary: true, minutes: true, position: true,
+     slug: true, title: true, summary: true, minutes: true, position: true, tests: true,
     } },
    } } },
   }),
@@ -48,7 +49,7 @@ export default async function LessonsPage({searchParams}:{searchParams:Promise<{
      </div>
      {module.lessons.map(lesson => <Link key={lesson.slug} className="course-row" href={`/dersler/${lesson.slug}`}>
       <span className="course-number">{done.has(lesson.slug) ? <CheckCircle2 size={19} aria-label="Tamamlandı"/> : String(lesson.position).padStart(2, '0')}</span>
-      <div><h3>{lesson.title}</h3><p>{lesson.summary}</p></div>
+      <div><h3>{lesson.title}{(()=>{const t=parseIstqbTag(lesson.tests);return t?<span className="istqb-tag istqb-tag-sm">ISTQB {t.section}</span>:null})()}</h3><p>{lesson.summary}</p></div>
       <span className="row-time"><Clock3 size={15}/> {lesson.minutes} dk</span><ArrowRight size={18}/>
      </Link>)}
     </section>
