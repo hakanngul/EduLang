@@ -12,6 +12,10 @@ export const academyThemes={
  'test-automation':{accent:'#8e75f0',bright:'#c4b6ff',border:'#6a55b8',bgFrom:'#2a2150',bgTo:'#1a1736',glow:'#5b3fa3',chip:'#3a2d73',text:'#d3cbf0',onAccent:'#1a1040',panel:'#171433',editorBg:'#120f26',editorBar:'#1d1840',selection:'#4a3a8c'},
 } satisfies Record<string,AcademyPalette>
 
+/** Yakında açılacak academy'lerin vurgu renkleri. Açılınca tam palete (academyThemes) taşınır.
+ * Açık academy renkleriyle çakışmamalı: Rust turuncu, Go cyan, Test Otomasyonu mor. */
+export const upcomingAccents={javascript:'#f2c83b',typescript:'#3b82f6',python:'#4cc38a','flutter-dart':'#ec5fa8'} as const
+
 export type AcademyThemeKey=keyof typeof academyThemes
 
 export function themeStyle(key:AcademyThemeKey):CSSProperties{
