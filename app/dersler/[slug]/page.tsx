@@ -11,6 +11,7 @@ import { isPlaygroundLesson, parseChecks } from '@/lib/ta-playground'
 import { istqbLabel, parseIstqbTag } from '@/lib/ta-istqb'
 import { neonStyle } from '@/lib/academy-theme'
 import { goPathOrder } from '@/lib/go-paths'
+import { taPathIdOf } from '@/lib/ta-paths'
 export default async function LessonPage({params}:{params:Promise<{slug:string}>}){
  const {slug}=await params
  const [lesson,user]=await Promise.all([
@@ -22,7 +23,8 @@ export default async function LessonPage({params}:{params:Promise<{slug:string}>
  const isGo=lesson.module.course.language==='go'
  const isTa=lesson.module.course.language==='typescript'
  const all=await courseLessons(courseId)
- const courseUrl=isTa?'/test-otomasyon':isGo?`/go/dersler?yol=${courseId}`:pathHref('/dersler',courseId)
+ const taPath=isTa?taPathIdOf(lesson.module.id):undefined
+ const courseUrl=isTa?(taPath?`/test-otomasyon/dersler?yol=${taPath}`:'/test-otomasyon'):isGo?`/go/dersler?yol=${courseId}`:pathHref('/dersler',courseId)
  const project=isGo||isTa?undefined:courseProjects[selectedPath(courseId)]
  const framework=isGo||isTa?lesson.module.course.title:localTutorials[selectedPath(courseId)]
  const goIndex=goPathOrder.indexOf(courseId as typeof goPathOrder[number])
