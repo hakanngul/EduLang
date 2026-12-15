@@ -1,15 +1,10 @@
-// Test Otomasyonu dersleri için tarayıcıda çalışan TypeScript editörü (Seviye 1).
-// Yeni bir dersi açmak için slug'ını aşağıdaki listeye eklemek yeterli: ders verisi,
-// seed ve check-test-automation betiği değişmez. Tüm derslere açmak için
-// `isPlaygroundLesson` içinde `checks.length > 0` kontrolüne geçilebilir.
+// Test Otomasyonu dersleri için tarayıcıda çalışan TypeScript editörü.
+// Kural: vakası (checks) olan her ders editörle açılır; ders verisi, seed ve
+// check-test-automation betiği değişmez. Bir ders tarayıcıda çalışamıyorsa
+// (DOM/ağ/Playwright gerektiriyorsa) slug'ı playgroundExcluded'a eklemek yeterli.
 export type TaCheck = { call: string; expected?: unknown; throws?: boolean }
 
-export const playgroundLessons: ReadonlySet<string> = new Set([
-  'ta-test-piramidi',
-  'ta-iyi-assertion',
-  'ta-ts-fonksiyonlar-diziler',
-  'ta-ts-async',
-])
+export const playgroundExcluded: ReadonlySet<string> = new Set([])
 
 export function parseChecks(raw: string | null | undefined): TaCheck[] {
   try {
@@ -21,5 +16,5 @@ export function parseChecks(raw: string | null | undefined): TaCheck[] {
 }
 
 export function isPlaygroundLesson(slug: string, checks: TaCheck[]) {
-  return playgroundLessons.has(slug) && checks.length > 0
+  return !playgroundExcluded.has(slug) && checks.length > 0
 }

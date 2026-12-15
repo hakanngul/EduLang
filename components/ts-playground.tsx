@@ -29,7 +29,7 @@ export function TsPlayground({ lesson, starter, checks, hints, solution }: Props
       module: monaco.languages.typescript.ModuleKind.CommonJS,
       strict: true,
       allowNonTsExtensions: true,
-      lib: ['es2020'],
+      lib: ['es2022', 'dom', 'dom.iterable'],
     })
   }
 
@@ -50,7 +50,20 @@ export function TsPlayground({ lesson, starter, checks, hints, solution }: Props
     const out = await worker.getEmitOutput(uri)
     const js = out.outputFiles.find((f: { name: string }) => f.name.endsWith('.js'))?.text
     if (!js) throw new Error('Kod derlenemedi.')
-    return { js, typeErrors: semantic.length }
+    // Vaka çağrıları da TS söz dizimi (tür notasyonu, generic) içerebilir: her biri ayrı geçici modelde JS'e çevrilir.
+    const callsJs: string[] = []
+    for (let i = 0; i < checks.length; i++) {
+      const tmp = monaco.editor.createModel(`(${checks[i].call});`, 'typescript', monaco.Uri.parse(`file:///__call_${lesson}_${i}.ts`))
+      try {
+        const w = await getWorker(tmp.uri)
+        const o = await w.getEmitOutput(tmp.uri.toString())
+        const cjs = o.outputFiles.find((f: { name: string }) => f.name.endsWith('.js'))?.text
+        callsJs.push((cjs ?? checks[i].call).replace(/^\s*"use strict";\s*/, '').trim().replace(/;$/, ''))
+      } finally {
+        tmp.dispose()
+      }
+    }
+    return { js, typeErrors: semantic.length, callsJs }
   }
 
   async function run() {
@@ -58,9 +71,9 @@ export function TsPlayground({ lesson, starter, checks, hints, solution }: Props
     setProblem('')
     setResults(new Array(checks.length).fill(undefined))
     try {
-      const { js, typeErrors } = await compile()
+      const { js, typeErrors, callsJs } = await compile()
       if (typeErrors) setProblem(`${typeErrors} tür uyarısı var (kod yine de çalıştırıldı).`)
-      await runChecks(js, checks, (i, r) => setResults((prev) => { const n = [...prev]; n[i] = r; return n }))
+      await runChecks(js, checks.map((c, i) => ({ ...c, call: callsJs[i] })), (i, r) => setResults((prev) => { const n = [...prev]; n[i] = r; return n }))
     } catch (e) {
       setProblem(e instanceof Error ? e.message : String(e))
       setResults([])
