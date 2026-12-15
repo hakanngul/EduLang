@@ -358,3 +358,8 @@ progress::-webkit-progress-bar{background:#322a36}progress::-webkit-progress-val
 .academy-menu-soon{display:flex;align-items:center;gap:11px;padding:11px;border-radius:8px;color:#e3ebf5;opacity:.78;cursor:default}
 .academy-menu-soon>span:not(.academy-menu-go){display:grid;gap:2px}.academy-menu-soon strong{font-size:12px}.academy-menu-soon small{font-size:10px;font-weight:500;color:#9aacbf}
 .academy-menu-soon em{margin-left:auto;font-style:normal;font:700 9px var(--mono);color:var(--acc);letter-spacing:.04em}
+/* Hero academy listesi: sabit yükseklik, iç scroll, ince scrollbar + alt/üst fade */
+.preview-scroll{height:292px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#4a6385 transparent;-webkit-mask-image:linear-gradient(#0000,#000 14px,#000 calc(100% - 26px),#0000);mask-image:linear-gradient(#0000,#000 14px,#000 calc(100% - 26px),#0000);outline:none}
+.preview-scroll::-webkit-scrollbar{width:5px}.preview-scroll::-webkit-scrollbar-track{background:transparent}.preview-scroll::-webkit-scrollbar-thumb{background:#4a6385;border-radius:5px}.preview-scroll::-webkit-scrollbar-thumb:hover{background:#6b87b0}
+.preview-scroll>:first-child{margin-top:4px}.preview-scroll>:last-child{margin-bottom:22px}
+.preview-scroll:focus-visible{box-shadow:inset 0 0 0 1px #86aaff66}
