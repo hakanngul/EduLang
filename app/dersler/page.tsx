@@ -4,6 +4,7 @@ import { db } from '@/lib/db'
 import { PathNavigation } from '@/components/path-navigation'
 import { courseProjects, localTutorials, pathHref, selectedPath } from '@/lib/paths'
 import { currentUser } from '@/lib/auth'
+import { neonStyle } from '@/lib/academy-theme'
 
 export const metadata = { title: 'Dersler' }
 
@@ -25,7 +26,7 @@ export default async function LessonsPage({searchParams}:{searchParams:Promise<{
  const done = new Set(progress.map(item => item.lessonId))
  const modules = course?.modules ?? []
  const lessons = modules.flatMap(module => module.lessons)
- return <div className="shell interior">
+ return <div className="shell interior neon" style={neonStyle('rust')}>
   <div className="eyebrow section-label"><span/> ÖĞRENME YOLU</div>
   <PathNavigation active={id} base="/dersler"/>
   <h1>{course?.title}</h1>
