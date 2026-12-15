@@ -386,10 +386,10 @@ progress::-webkit-progress-bar{background:#322a36}progress::-webkit-progress-val
 .neon-landing{position:relative}.neon-landing::before{content:"";position:absolute;z-index:-1;top:0;left:8%;width:84%;height:440px;background:radial-gradient(ellipse at 45% 8%,color-mix(in srgb,var(--ac) 22%,transparent),transparent 68%);pointer-events:none}
 /* Neon devamı: glow lekeleri sayfa boyunca (statik CSS gradient, animasyon/blur yok), bölüm ayırıcıları, kart çerçeveleri */
 .neon-landing::after{content:"";position:absolute;z-index:-1;inset:440px 0 0;pointer-events:none;background:radial-gradient(ellipse 46% 340px at 6% 50%,color-mix(in srgb,var(--ac) 17%,transparent),transparent 72%) 0 0/100% 1250px repeat-y,radial-gradient(ellipse 42% 300px at 96% 50%,color-mix(in srgb,var(--ac) 14%,transparent),transparent 72%) 0 640px/100% 1250px repeat-y}
-.neon-landing .ac-paths,.neon-landing .ac-modules,.neon-landing .ta-sources{border-top:1px solid transparent;border-image:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ac) 60%,transparent) 50%,transparent) 1;position:relative}
-.neon-landing .ac-paths::before,.neon-landing .ac-modules::before,.neon-landing .ta-sources::before{content:"";position:absolute;top:-1px;left:25%;width:50%;height:26px;background:radial-gradient(ellipse at 50% 0,color-mix(in srgb,var(--ac) 20%,transparent),transparent 70%);pointer-events:none}
+.neon-landing .ac-paths,.neon-landing .ac-modules,.neon-landing .ac-sources{border-top:1px solid transparent;border-image:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ac) 60%,transparent) 50%,transparent) 1;position:relative}
+.neon-landing .ac-paths::before,.neon-landing .ac-modules::before,.neon-landing .ac-sources::before{content:"";position:absolute;top:-1px;left:25%;width:50%;height:26px;background:radial-gradient(ellipse at 50% 0,color-mix(in srgb,var(--ac) 20%,transparent),transparent 70%);pointer-events:none}
 .neon-landing .ac-path-card{box-shadow:0 0 0 1px color-mix(in srgb,var(--ac) 8%,transparent),0 0 18px -9px var(--n-glow)}
-.neon-landing .ta-sources{padding-top:34px;margin-top:20px}
+.neon-landing .ac-sources{padding-top:34px;margin-top:20px}
 .neon-landing .ac-group-title{text-shadow:0 0 22px color-mix(in srgb,var(--ac) 24%,transparent)}
 @media(max-width:760px){.neon-landing::after{inset-block-start:620px;background-size:100% 900px,100% 900px;background-position:0 0,0 450px}}
 .ac-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,.95fr);gap:38px;align-items:center;padding:44px 0 36px}
@@ -410,7 +410,9 @@ progress::-webkit-progress-bar{background:#322a36}progress::-webkit-progress-val
 .istqb-tag{display:inline-flex;align-items:center;border:1px solid var(--accent);color:var(--accent);border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600}
 .lesson-meta .istqb-tag{color:var(--accent)}
 .istqb-tag-sm{margin-left:8px;padding:1px 7px;font-size:11px;vertical-align:middle}
-.ta-sources{border-color:var(--ac-border)}.ta-sources a{color:var(--ac-bright)}
+.ac-sources{border-color:var(--ac-border)}.ac-sources a{color:var(--ac-bright)}
+.ac-source-links{display:flex;flex-wrap:wrap;gap:8px 18px}.ac-source-links a{display:inline-flex;align-items:center;gap:5px}
+.rust-landing .ac-hero h1{background:linear-gradient(105deg,#fff 14%,var(--ac-bright) 62%,var(--ac) 100%);background-clip:text;-webkit-text-fill-color:transparent}
 
 /* Academy ortak arka plan: ana sayfa hero'su (lacivert + mavi ışıma + ince grid). Vurgu rengi glow olarak eklenir. */
 body:has(.neon,.go-surface,.ta-surface,.playground,.games-page){--bgx:#4a78c4;--bg:#0c1422;background:#0c1422}

@@ -20,3 +20,8 @@ export function groupTaModules<M extends { id: string }>(modules: M[]) {
   if (rest.length) groups.push({ path: { id: 'diger', title: 'Diğer modüller', blurb: '', match: () => false }, modules: rest })
   return groups.filter((g) => g.modules.length)
 }
+
+/** Bir modülün ait olduğu öğrenme yolu id'si (ders sayfasındaki "Derslere dön" için). */
+export function taPathIdOf(moduleId: string): string | undefined {
+  return taPaths.find((p) => p.match(moduleId))?.id
+}
