@@ -2,7 +2,7 @@
 import {useEffect,useRef,useState} from 'react'
 import Link from 'next/link'
 import {ArrowUpRight,BookOpen,ChevronDown} from 'lucide-react'
-import {upcomingAcademies} from '@/lib/academies'
+import {upcomingAcademies,registryOpenAcademies} from '@/lib/academies'
 export function AcademyMenu(){
  const [open,setOpen]=useState(false)
  const root=useRef<HTMLDivElement>(null)
@@ -19,6 +19,7 @@ export function AcademyMenu(){
    <Link href="/rust" onClick={()=>setOpen(false)}><BookOpen size={16}/><span><strong>Rust Academy</strong><small>Sistem programlama</small></span></Link>
    <Link href="/go" onClick={()=>setOpen(false)}><span className="academy-menu-go">Go</span><span><strong>Go Academy</strong><small>Servisler ve eşzamanlılık</small></span></Link>
    <Link href="/test-otomasyon" onClick={()=>setOpen(false)}><span className="academy-menu-go">TS</span><span><strong>Test Otomasyonu</strong><small>Playwright ve BDD</small></span></Link>
+   {registryOpenAcademies.map(a=><Link key={a.id} href={a.href} onClick={()=>setOpen(false)}><span className="academy-menu-go">{a.symbol}</span><span><strong>{a.name}</strong><small>{a.menuNote}</small></span><em>Önizleme</em></Link>)}
    {upcomingAcademies.map(a=><div key={a.id} className="academy-menu-item academy-menu-soon" aria-disabled="true" style={{'--acc':a.accent} as React.CSSProperties}><span className="academy-menu-go academy-menu-soon-symbol">{a.symbol}</span><span><strong>{a.name}</strong><small>{a.menuNote}</small></span><em>Yakında</em></div>)}
    <Link href="/#akademiler" className="academy-menu-all" onClick={()=>setOpen(false)}>Tüm akademileri gör <ArrowUpRight size={14}/></Link>
   </div>

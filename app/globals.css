@@ -455,3 +455,25 @@ body:has(.neon,.go-surface,.ta-surface,.playground,.games-page) .site-header{bac
 .projects-page.neon-landing::before{left:calc(50% - 42vw);width:84vw}.projects-page.neon-landing::after{inset-inline:calc(50% - 50vw)}
 @media(max-width:760px){.projects-page.neon-landing::after{inset-inline:0}}
 html{overflow-x:clip}
+
+/* Python academy */
+.py-surface{--accent:var(--ac);--accent-deep:var(--ac);color:#f3f0ff}
+.py-surface :focus-visible,.python-editor :focus-visible{outline-color:var(--ac-bright)}
+.py-surface .section-label{color:var(--ac-bright)}
+.py-surface .section-label>span{background:var(--ac)}
+.py-surface .button-primary,.python-editor .button-primary{background:var(--ac);border-color:var(--ac-bright);color:var(--ac-on);box-shadow:0 4px 16px color-mix(in srgb,var(--ac) 20%,transparent),inset 0 1px #ffffff55}
+.py-surface .button-primary:hover,.python-editor .button-primary:hover{background:var(--ac-bright);border-color:var(--ac-bright)}
+.py-surface .button-outline,.python-editor .button-outline{background:var(--ac-bg-to);border-color:var(--ac-border);color:var(--ac-text)}
+.py-surface .button-outline:hover,.python-editor .button-outline:hover{background:var(--ac-bg-from);border-color:var(--ac-bright)}
+.py-surface .button-ghost,.python-editor .button-ghost{color:var(--ac-text)}
+.py-surface .button-ghost:hover,.python-editor .button-ghost:hover{background:var(--ac-bg-from)}
+.py-surface .course-panel,.py-surface .lesson-workspace{border-color:var(--ac-border);background:var(--ac-panel)}
+.py-surface .lesson-icon,.py-surface .course-number{border-color:var(--ac-border);background:var(--ac-chip);color:var(--ac-bright)}
+.py-surface .course-row:hover{background:var(--ac-bg-from)}
+.py-surface .course-row:hover h3,.py-surface .save-note a,.py-surface .source a,.py-surface .course-progress,.py-surface .lesson-meta span:nth-child(2){color:var(--ac-bright)}
+.py-surface .example-code{border-color:var(--ac-border);background:var(--ac-editor)}
+.py-surface{color:#eefaf3}
+.python-editor{border-color:var(--ac-border);background:var(--ac-editor);box-shadow:0 16px 55px #00180f6b}
+.python-editor .window-bar,.python-editor .console-bar{background:var(--ac-bar);border-color:var(--ac-border)}.python-editor .file-tab{border-color:var(--ac);color:var(--ac-text)}.python-editor .file-tab span{color:var(--ac)}.python-editor .edition{color:var(--ac-bright)}
+.python-editor .window-dots i:first-child{background:var(--ac)}.python-editor .window-dots i:nth-child(2){background:var(--ac-bright)}.python-editor .window-dots i:nth-child(3){background:var(--ac-text)}
+.python-editor .console-output{background:var(--ac-editor);color:var(--ac-text)}.python-editor .console-bar>span{color:var(--ac-text)}.python-editor .diagnostic svg{color:var(--ac)}

@@ -6,10 +6,14 @@ Rust kodu Next.js sürecinde çalışmaz. Ayrı HTTP servisinin başlattığı g
 
 Go dersleri ve Kodu Onar görevleri şu anda resmî Go Playground hizmetini kullanır. Kod ve sunucuda eklenen testler bu dış hizmete gider. Kullanıcıların editöre gizli anahtar veya özel veri yazmaması gerekir. Yerel Go sandbox'ı devreye alınmadan hizmetin kendi Go çalıştırıcısı varmış gibi sunulmamalıdır.
 
+## Python profili
+
+Aynı servis `profile: "python"` ile gelen istekleri `RUNNER_PYTHON_IMAGE` (varsayılan `python:3.14-slim`) imajında çalıştırır. Docker sınırları Rust profiliyle aynıdır: ağ kapalı, salt okunur kök dosya sistemi, yetkisiz kullanıcı, tüm yetenekler düşürülmüş, bellek/süreç/dosya sınırları, geçici `/tmp`. Kod `python -I -B main.py` ile 5 saniye zaman aşımıyla çalışır; süre aşımı `124` koduyla biter. Rust toolchain ve ders kitaplıkları bu profile bağlanmaz. İmaj `--pull=never` ile çalıştığı için çalıştırıcı makinede önceden çekilmelidir (`docker pull python:3.14-slim`). Üretimde Python dersleri, çalıştırıcı bu profille yeniden dağıtılıp doğrulanmadan canlıya açılmaz.
+
 ## Ayrı makineye taşıma
 
 1. Yalnız çalıştırıcı için bir makine sağla. PostgreSQL ve Next.js bu makineye kurulmaz. Makineye yalnız gereken Rust toolchain, ders kitaplıkları ve sandbox imajı yüklenir. Docker daemon erişimi yalnız çalıştırıcı kullanıcısına verilir; başka iş yükü barındırılmaz.
-2. Servise sadece `RUNNER_TOKEN`, `RUNNER_TOOLCHAIN_DIR`, `RUNNER_COURSE_LIBS_DIR`, `RUNNER_IMAGE`, `RUNNER_RUNTIME`, `RUNNER_HOST` ve `RUNNER_PORT` ver. `scripts/start-runner.mjs` başka uygulama değişkenlerini child sürece geçirmez. Token en az 24 karakter olmalı ve gizli yönetim sisteminden sağlanmalıdır. Veritabanı bağlantısı ve uygulama oturum anahtarları bu makinede bulunmamalıdır.
+2. Servise sadece `RUNNER_TOKEN`, `RUNNER_TOOLCHAIN_DIR`, `RUNNER_COURSE_LIBS_DIR`, `RUNNER_IMAGE`, `RUNNER_PYTHON_IMAGE`, `RUNNER_RUNTIME`, `RUNNER_HOST` ve `RUNNER_PORT` ver. `scripts/start-runner.mjs` başka uygulama değişkenlerini child sürece geçirmez. Token en az 24 karakter olmalı ve gizli yönetim sisteminden sağlanmalıdır. Veritabanı bağlantısı ve uygulama oturum anahtarları bu makinede bulunmamalıdır.
 3. Servisi özel ağda tut. Reverse proxy veya servis mesh ile TLS sonlandır, yalnız uygulama sunucusunun adresine erişim aç. Uygulamada `RUNNER_URL=https://...` kullan; uzak HTTP bağlantısı kod tarafından reddedilir. Bearer token'ı URL veya log içine koyma. Makineye doğrudan genel internetten erişim açma.
 4. gVisor gibi ek izolasyon kurulu ve doğrulanmışsa `RUNNER_RUNTIME=runsc` ayarla. Üretimde bu gerekliliği zorunlu kılmak için `RUNNER_REQUIRE_HARDENED_RUNTIME=1` kullan. Runtime mevcut değilse servis açılmaz; önce sandbox testlerini çalıştır.
 5. Rust toolchain, sandbox imajı, işletim sistemi ve Docker sürümlerini düzenli güncelle. İmaj sürümünü sabitle ve her güncellemeden sonra örnek kod, sonsuz döngü, bellek ve çıktı sınırı testlerini çalıştır.
