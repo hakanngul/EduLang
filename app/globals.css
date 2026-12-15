@@ -438,3 +438,42 @@ body:has(.neon,.go-surface,.ta-surface,.playground,.games-page) .site-header{bac
 .pj-empty{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:48px 20px;border:1px dashed #34415f;border-radius:12px;background:#0f1626b3;color:#aab3c6}.pj-empty h2{color:#fff;margin:4px 0 0}.pj-empty p{margin:0 0 10px}
 .project-page .project-progress{border-color:var(--n-line);background:var(--n-surface)}.project-page progress{accent-color:var(--ac)}
 @media(max-width:760px){.pj-grid{grid-template-columns:1fr}.pj-hero{align-items:flex-start}}
+
+/* Ana sayfa: dil dizini. Satır rengi (--acc) academy sayfasının vurgu rengidir. */
+.hm{background:#0c1422;color:#f7f8fc;overflow:hidden}
+.hm .shell{width:min(1184px,calc(100% - 88px))}
+.hm-intro{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:48px;align-items:end;padding-block:72px 44px}
+.hm-intro h1{font-size:clamp(34px,4.4vw,60px);font-weight:800;letter-spacing:-.055em;line-height:1.08;max-width:15em}
+.hm-intro-side p{color:#aebbd0;font-size:15px;line-height:1.75;max-width:44ch;margin-bottom:22px}
+.hm-index{list-style:none;margin:0;padding:0;border-top:1px solid #2a3a52}
+.hm-index>li{border-bottom:1px solid #2a3a52}
+.hm-row{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 240px 200px;align-items:center;gap:24px;padding:22px 0 22px;color:inherit;text-decoration:none}
+.hm-name{font-size:clamp(40px,5.5vw,78px);font-weight:800;letter-spacing:-.06em;line-height:.98;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-bottom:.06em}
+.hm-open .hm-name{color:var(--acc)}
+.hm-soon .hm-name{color:color-mix(in srgb,var(--acc) 34%,#0c1422)}
+.hm-info{display:grid;gap:5px;font-size:13px;line-height:1.55;color:#a6b6cc}
+.hm-info b{color:#e6edf8;font-weight:700;font-size:14px}
+.hm-meta{display:flex;align-items:center;justify-content:flex-end;gap:10px;font:600 12px var(--mono);color:#c3cfe0;text-align:right;white-space:nowrap}
+.hm-soon .hm-meta{color:#7f90a8}
+.hm-open{isolation:isolate}
+.hm-open::before{content:'';position:absolute;inset:0 -24px;z-index:-1;background:var(--acc);transform:scaleY(0);transform-origin:bottom;transition:transform .22s cubic-bezier(.3,.7,.2,1)}
+.hm-open:hover::before,.hm-open:focus-visible::before{transform:scaleY(1)}
+.hm-open:hover .hm-name,.hm-open:focus-visible .hm-name,.hm-open:hover .hm-info,.hm-open:focus-visible .hm-info,.hm-open:hover .hm-info b,.hm-open:focus-visible .hm-info b,.hm-open:hover .hm-meta,.hm-open:focus-visible .hm-meta{color:#0c1422}
+.hm-open:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+.hm-count{color:#8ea0b9;font-size:13px;margin:16px 0 0}
+.hm-steps{padding-block:96px 40px;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:48px}
+.hm-steps h2,.hm-final h2{font-size:clamp(30px,3.4vw,46px);letter-spacing:-.06em;line-height:1.12}
+.hm-steps ol{list-style:none;margin:0;padding:0;display:grid;gap:0;border-top:1px solid #2a3a52}
+.hm-steps li{display:grid;grid-template-columns:34px 1fr;gap:0 14px;padding:20px 0;border-bottom:1px solid #2a3a52}
+.hm-steps li>span{grid-row:span 2;font:700 13px var(--mono);color:#8ea0b9;padding-top:4px}
+.hm-steps h3{font-size:19px;letter-spacing:-.03em}
+.hm-steps p{color:#a6b6cc;font-size:14px;line-height:1.65;margin-top:4px;max-width:46ch}
+.hm-final{display:flex;align-items:center;justify-content:space-between;gap:24px;padding-block:56px 96px;flex-wrap:wrap}
+@media(max-width:1050px){.hm .shell{width:calc(100% - 56px)}.hm-row{grid-template-columns:minmax(0,1fr) 200px 190px;gap:16px}}
+@media(max-width:760px){.hm .shell{width:calc(100% - 32px)}.hm-intro{grid-template-columns:1fr;gap:24px;padding-block:44px 30px}.hm-row{grid-template-columns:1fr auto;gap:6px 14px;padding:18px 0}.hm-name{grid-column:1/-1}.hm-info{grid-column:1}.hm-meta{grid-column:2;align-self:start}.hm-open::before{inset:0 -16px}.hm-steps{grid-template-columns:1fr;gap:24px;padding-block:64px 24px}.hm-final{padding-block:40px 64px}}
+@media(max-width:480px){.hm-intro-side .button{width:100%}}
+@media(prefers-reduced-motion:no-preference){
+ .hm-name{animation:hm-in .7s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i)*70ms + 80ms)}
+ @keyframes hm-in{from{opacity:0;transform:translateY(.35em)}}
+}
+@media(prefers-reduced-motion:reduce){.hm-open::before{transition:none}}
