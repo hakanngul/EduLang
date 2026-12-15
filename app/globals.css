@@ -350,3 +350,11 @@ progress::-webkit-progress-bar{background:#322a36}progress::-webkit-progress-val
 .brand-logo{display:block;height:30px;width:auto}
 .site-footer .brand-logo{height:26px}
 @media(max-width:760px){.brand-logo{height:26px}}
+/* Yakında academy'leri: renk lib/academies.ts içindeki accent'ten (--acc) gelir */
+.academy-card-soon{--acc:#8da2bd;cursor:default;opacity:.92;background:radial-gradient(circle at 85% 15%,color-mix(in srgb,var(--acc) 22%,transparent),transparent 42%),linear-gradient(145deg,color-mix(in srgb,var(--acc) 14%,#142136),#101a2b 73%);border-color:color-mix(in srgb,var(--acc) 50%,#142136)}
+.academy-card-soon .academy-category,.academy-card-soon h3 span,.academy-card-soon .academy-status{color:var(--acc)}
+.academy-card-soon p,.academy-card-soon .academy-card-foot{color:#b9c6d8}
+.soon-symbol,.academy-menu-soon-symbol{color:var(--acc);background:color-mix(in srgb,var(--acc) 20%,#101a2b);border:1px solid color-mix(in srgb,var(--acc) 55%,#101a2b)}
+.academy-menu-soon{display:flex;align-items:center;gap:11px;padding:11px;border-radius:8px;color:#e3ebf5;opacity:.78;cursor:default}
+.academy-menu-soon>span:not(.academy-menu-go){display:grid;gap:2px}.academy-menu-soon strong{font-size:12px}.academy-menu-soon small{font-size:10px;font-weight:500;color:#9aacbf}
+.academy-menu-soon em{margin-left:auto;font-style:normal;font:700 9px var(--mono);color:var(--acc);letter-spacing:.04em}
