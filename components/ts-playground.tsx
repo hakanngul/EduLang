@@ -5,6 +5,7 @@ import Editor, { loader, type Monaco } from '@monaco-editor/react'
 import { CircleCheck, CircleX, Lightbulb, Play, RotateCcw, Terminal, Timer } from 'lucide-react'
 import { Button } from './ui/button'
 import { palette } from './editor'
+import { academyThemes, themeStyle } from '@/lib/academy-theme'
 import { runChecks, type CaseResult } from '@/lib/ta-runner'
 import type { TaCheck } from '@/lib/ta-playground'
 
@@ -24,6 +25,12 @@ export function TsPlayground({ lesson, starter, checks, hints, solution }: Props
 
   function beforeMount(monaco: Monaco) {
     palette(monaco)
+    const t = academyThemes['test-automation']
+    monaco.editor.defineTheme('academy-ta', {
+      base: 'vs-dark', inherit: true,
+      rules: [{ token: 'keyword', foreground: t.bright.slice(1) }, { token: 'string', foreground: 'A7DCBD' }, { token: 'comment', foreground: '8a84a8' }],
+      colors: { 'editor.background': t.editorBg, 'editor.foreground': '#ECE8FB', 'editorLineNumber.foreground': '#6b6490', 'editorLineNumber.activeForeground': t.bright, 'editor.lineHighlightBackground': t.editorBar, 'editorCursor.foreground': t.accent, 'editor.selectionBackground': t.selection },
+    })
     monaco.languages.typescript.typescriptDefaults.setCompilerOptions({
       target: monaco.languages.typescript.ScriptTarget.ES2020,
       module: monaco.languages.typescript.ModuleKind.CommonJS,
@@ -87,7 +94,7 @@ export function TsPlayground({ lesson, starter, checks, hints, solution }: Props
   const finished = done.length === checks.length && status === 'idle' && done.length > 0
 
   return (
-    <div className="code-window" data-testid="ts-playground" data-lesson={lesson}>
+    <div className="code-window ta-editor" style={themeStyle('test-automation')} data-testid="ts-playground" data-lesson={lesson}>
       <div className="window-bar">
         <div className="window-dots"><i /><i /><i /></div>
         <span className="file-tab">ders.ts</span>
@@ -98,7 +105,7 @@ export function TsPlayground({ lesson, starter, checks, hints, solution }: Props
           height={315}
           language="typescript"
           path={`file:///${lesson}.ts`}
-          theme="academy"
+          theme="academy-ta"
           beforeMount={beforeMount}
           onMount={(editor, monaco) => { editorRef.current = editor; monacoRef.current = monaco }}
           value={code}
