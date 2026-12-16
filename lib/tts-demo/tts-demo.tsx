@@ -1,6 +1,7 @@
 'use client'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { normalizeTechnicalText } from '../tts/normalize'
+import { FREYA_HEADER, FreyaCell, useFreyaTimings } from './freya-column'
 import { SAMPLES } from './samples'
 import type { DemoIn, DemoModel, DemoOut } from './demo.worker'
 
@@ -22,6 +23,7 @@ export function TtsDemo() {
  const [stats, setStats] = useState<Record<DemoModel, Stat>>({ mms: { state: 'idle' }, zerre: { state: 'idle' } })
  const [clips, setClips] = useState<Record<string, Clip | 'busy' | { error: string }>>({})
  const [voice, setVoice] = useState(0)
+ const freya = useFreyaTimings()
  const [playing, setPlaying] = useState<string | null>(null)
 
  useEffect(() => {
@@ -121,13 +123,13 @@ export function TtsDemo() {
    <div className="overflow-x-auto">
     <table className="w-full border-collapse text-left">
      <thead><tr className="border-b">
-      <th className="p-2">Cümle</th><th className="p-2">MMS ham</th><th className="p-2">MMS sözlüklü</th><th className="p-2">zerre ham</th><th className="p-2">zerre sözlüklü</th>
+      <th className="p-2">Cümle</th><th className="p-2">MMS ham</th><th className="p-2">MMS sözlüklü</th><th className="p-2">zerre ham</th><th className="p-2">zerre sözlüklü</th><th className="p-2">{FREYA_HEADER}</th>
      </tr></thead>
      <tbody>
       {SAMPLES.map((t, i) => (
        <tr key={i} className="border-b">
         <td className="p-2 align-top"><div>{t}</div><div className="text-xs opacity-60">→ {normalizeTechnicalText(t)}</div></td>
-        {cell(i, 'mms', false)}{cell(i, 'mms', true)}{cell(i, 'zerre', false)}{cell(i, 'zerre', true)}
+        {cell(i, 'mms', false)}{cell(i, 'mms', true)}{cell(i, 'zerre', false)}{cell(i, 'zerre', true)}<FreyaCell idx={i} timings={freya} />
        </tr>
       ))}
      </tbody>
