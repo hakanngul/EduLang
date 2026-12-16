@@ -5,8 +5,8 @@ import {currentUser} from '@/lib/auth'
 import {neonStyle,type AcademyThemeKey,coreAccents} from '@/lib/academy-theme'
 type NeonKey=AcademyThemeKey|keyof typeof coreAccents
 export const metadata={title:'Uygulamalı projeler'}
-const academies:{key:string;label:string;theme:NeonKey}[]=[{key:'rust',label:'Rust',theme:'rust'},{key:'go',label:'Go',theme:'go'},{key:'python',label:'Python',theme:'python'},{key:'dart',label:'Dart',theme:'flutter-dart'},{key:'test-otomasyon',label:'Test Otomasyonu',theme:'test-automation'}]
-const themeFor=(language:string):NeonKey=>language==='go'?'go':language==='python'?'python':language==='dart'?'flutter-dart':language==='typescript'?'test-automation':'rust'
+const academies:{key:string;label:string;theme:NeonKey}[]=[{key:'rust',label:'Rust',theme:'rust'},{key:'go',label:'Go',theme:'go'},{key:'python',label:'Python',theme:'python'},{key:'dart',label:'Dart',theme:'flutter-dart'},{key:'flutter',label:'Flutter',theme:'flutter-dart'},{key:'test-otomasyon',label:'Test Otomasyonu',theme:'test-automation'}]
+const themeFor=(language:string):NeonKey=>language==='go'?'go':language==='python'?'python':language==='dart'||language==='flutter'?'flutter-dart':language==='typescript'?'test-automation':'rust'
 export default async function ProjectsPage({searchParams}:{searchParams:Promise<{akademi?:string}>}){
  const {akademi}=await searchParams
  const [user,all]=await Promise.all([currentUser(),db.project.findMany({include:{steps:true,course:{select:{title:true,language:true}}},orderBy:{title:'asc'}})])
