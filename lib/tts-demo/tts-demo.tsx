@@ -1,0 +1,138 @@
+'use client'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { normalizeTechnicalText } from '../tts/normalize'
+import { SAMPLES } from './samples'
+import type { DemoIn, DemoModel, DemoOut } from './demo.worker'
+
+type Stat = { state: 'idle' | 'loading' | 'ready' | 'error'; loaded?: number; total?: number; bytes?: number; downloadMs?: number; initMs?: number; fromCache?: boolean; note?: string; error?: string }
+type Clip = { samples: Float32Array; sampleRate: number; ms: number }
+const MODELS: { id: DemoModel; label: string }[] = [
+ { id: 'mms', label: 'MMS-TTS (şu anki)' },
+ { id: 'zerre', label: 'zerre-tts int8' },
+]
+const mb = (n?: number) => (n === undefined ? '–' : `${(n / 1048576).toFixed(1)} MB`)
+const sec = (ms?: number) => (ms === undefined ? '–' : `${(ms / 1000).toFixed(1)} sn`)
+
+export function TtsDemo() {
+ const worker = useRef<Worker | null>(null)
+ const ctxRef = useRef<AudioContext | null>(null)
+ const srcRef = useRef<AudioBufferSourceNode | null>(null)
+ const nextId = useRef(1)
+ const pending = useRef(new Map<number, { key: string }>())
+ const [stats, setStats] = useState<Record<DemoModel, Stat>>({ mms: { state: 'idle' }, zerre: { state: 'idle' } })
+ const [clips, setClips] = useState<Record<string, Clip | 'busy' | { error: string }>>({})
+ const [voice, setVoice] = useState(0)
+ const [playing, setPlaying] = useState<string | null>(null)
+
+ useEffect(() => {
+  const w = new Worker(new URL('./demo.worker.ts', import.meta.url), { type: 'module' })
+  worker.current = w
+  w.onmessage = (e: MessageEvent<DemoOut>) => {
+   const m = e.data
+   if (m.type === 'progress') setStats(s => ({ ...s, [m.model]: { ...s[m.model], state: 'loading', loaded: m.loaded, total: m.total } }))
+   else if (m.type === 'loaded') setStats(s => ({ ...s, [m.model]: { state: 'ready', bytes: m.bytes, downloadMs: m.downloadMs, initMs: m.initMs, fromCache: m.fromCache, note: m.note } }))
+   else if (m.type === 'audio') {
+    const p = pending.current.get(m.id)
+    if (p) { pending.current.delete(m.id); setClips(c => ({ ...c, [p.key]: { samples: m.samples, sampleRate: m.sampleRate, ms: m.ms } })) }
+   } else if (m.type === 'error') {
+    const p = m.id !== undefined ? pending.current.get(m.id) : undefined
+    if (p && m.id !== undefined) { pending.current.delete(m.id); setClips(c => ({ ...c, [p.key]: { error: m.message } })) }
+    else setStats(s => ({ ...s, [m.model]: { state: 'error', error: m.message } }))
+   }
+  }
+  return () => { w.terminate(); srcRef.current?.stop(); void ctxRef.current?.close() }
+ }, [])
+
+ const send = (m: DemoIn) => worker.current?.postMessage(m)
+ const load = (model: DemoModel) => { setStats(s => ({ ...s, [model]: { state: 'loading' } })); send({ type: 'load', model }) }
+
+ const play = useCallback((key: string, clip: Clip) => {
+  srcRef.current?.stop()
+  const ctx = (ctxRef.current ??= new AudioContext())
+  void ctx.resume()
+  const buf = ctx.createBuffer(1, clip.samples.length, clip.sampleRate)
+  buf.copyToChannel(new Float32Array(clip.samples), 0)
+  const src = ctx.createBufferSource()
+  src.buffer = buf; src.connect(ctx.destination)
+  src.onended = () => setPlaying(p => (p === key ? null : p))
+  src.start(); srcRef.current = src; setPlaying(key)
+ }, [])
+
+ const run = (idx: number, model: DemoModel, lexicon: boolean) => {
+  const key = `${idx}:${model}:${lexicon ? 'lex' : 'raw'}:${model === 'zerre' ? voice : 0}`
+  const existing = clips[key]
+  if (existing && existing !== 'busy' && !('error' in existing)) { play(key, existing); return }
+  if (stats[model].state === 'idle') load(model)
+  const id = nextId.current++
+  pending.current.set(id, { key })
+  setClips(c => ({ ...c, [key]: 'busy' }))
+  send({ type: 'synth', id, model, voice, text: normalizeTechnicalText(SAMPLES[idx], { lexicon }) })
+ }
+ // Üretilen sesi bir kez çal.
+ const autoplayed = useRef(new Set<string>())
+ useEffect(() => {
+  for (const [key, v] of Object.entries(clips)) {
+   if (v !== 'busy' && !('error' in v) && !autoplayed.current.has(key)) { autoplayed.current.add(key); play(key, v) }
+  }
+ }, [clips, play])
+
+ const cell = (idx: number, model: DemoModel, lexicon: boolean) => {
+  const key = `${idx}:${model}:${lexicon ? 'lex' : 'raw'}:${model === 'zerre' ? voice : 0}`
+  const c = clips[key]
+  const busy = c === 'busy'
+  return (
+   <td className="p-2 align-top">
+    <button disabled={busy} onClick={() => run(idx, model, lexicon)} className="rounded border px-2 py-1 text-xs disabled:opacity-50">
+     {busy ? '…' : playing === key ? '▶ çalıyor' : '▶ Dinle'}
+    </button>
+    {c && c !== 'busy' && ('error' in c ? <div className="mt-1 text-xs text-red-600">{c.error}</div> : <div className="mt-1 text-xs opacity-70">{sec(c.ms)} üretim · {(c.samples.length / c.sampleRate).toFixed(1)} sn ses</div>)}
+   </td>
+  )
+ }
+
+ return (
+  <main className="mx-auto max-w-6xl p-6 text-sm">
+   <h1 className="mb-1 text-2xl font-bold">TTS karşılaştırma (yalnızca geliştirme)</h1>
+   <p className="mb-4 opacity-80">Aynı cümleler okunuş sözlüğü olmadan (“ham”) ve sözlükle (“sözlüklü”) seslendirilir. Tüm modeller tarayıcıda WASM (CPU) ile çalışır; süreler bu cihaza aittir. Ses seviyeleri eşitlenir. Modeller ilk dinlemede indirilir.</p>
+   <section className="mb-6 grid gap-3 md:grid-cols-2">
+    {MODELS.map(m => {
+     const s = stats[m.id]
+     return (
+      <div key={m.id} className="rounded border p-3">
+       <div className="font-semibold">{m.label}</div>
+       {s.state === 'idle' && <button className="mt-2 rounded border px-2 py-1 text-xs" onClick={() => load(m.id)}>Modeli yükle</button>}
+       {s.state === 'loading' && <div className="mt-1">Yükleniyor… {s.total ? `${mb(s.loaded)} / ${mb(s.total)}` : ''}</div>}
+       {s.state === 'ready' && <div className="mt-1 space-y-0.5">
+        <div>Boyut: {mb(s.bytes)}</div>
+        <div>{s.fromCache ? 'Önbellekten okundu' : 'İndirme'}: {sec(s.downloadMs)} · oturum açma: {sec(s.initMs)}</div>
+        <div className="opacity-70">{s.note}</div>
+       </div>}
+       {s.state === 'error' && <div className="mt-1 text-red-600">Çalışmadı: {s.error}</div>}
+      </div>
+     )
+    })}
+   </section>
+   <label className="mb-3 flex items-center gap-2">zerre ses:
+    <select value={voice} onChange={e => setVoice(Number(e.target.value))} className="rounded border bg-transparent px-2 py-1">
+     <option value={0}>Ses A (MK)</option>
+     <option value={1}>Ses B (NK)</option>
+    </select>
+   </label>
+   <div className="overflow-x-auto">
+    <table className="w-full border-collapse text-left">
+     <thead><tr className="border-b">
+      <th className="p-2">Cümle</th><th className="p-2">MMS ham</th><th className="p-2">MMS sözlüklü</th><th className="p-2">zerre ham</th><th className="p-2">zerre sözlüklü</th>
+     </tr></thead>
+     <tbody>
+      {SAMPLES.map((t, i) => (
+       <tr key={i} className="border-b">
+        <td className="p-2 align-top"><div>{t}</div><div className="text-xs opacity-60">→ {normalizeTechnicalText(t)}</div></td>
+        {cell(i, 'mms', false)}{cell(i, 'mms', true)}{cell(i, 'zerre', false)}{cell(i, 'zerre', true)}
+       </tr>
+      ))}
+     </tbody>
+    </table>
+   </div>
+  </main>
+ )
+}

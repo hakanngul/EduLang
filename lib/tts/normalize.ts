@@ -99,7 +99,8 @@ export function trLower(text: string): string {
  return text.replace(/I/g, 'ı').replace(/İ/g, 'i').toLowerCase()
 }
 
-export function normalizeTechnicalText(text: string): string {
+/** `lexicon: false` yalnızca /tts-demo karşılaştırması içindir; üretimde her zaman sözlük uygulanır. */
+export function normalizeTechnicalText(text: string, opts: { lexicon?: boolean } = {}): string {
  let s = text.normalize('NFC')
  // Kod blokları ve satır içi kod: işaretleri kaldır, içeriği koru.
  s = s.replace(/```[a-zA-Z]*\n?/g, '\n').replace(/`/g, '')
@@ -119,7 +120,7 @@ export function normalizeTechnicalText(text: string): string {
  s = s.replace(/[\[\]{}()]/g, ', ')
  // Madde işaretleri ve fazla boşluklar.
  s = s.replace(/^\s*[-•*]\s+/gm, '').replace(/[ \t]+/g, ' ').replace(/\s*,(\s*,)+/g, ',').replace(/ ,/g, ',')
- s = applyLexicon(s)
+ if (opts.lexicon !== false) s = applyLexicon(s)
  return s.replace(/\n{2,}/g, '\n').trim()
 }
 
