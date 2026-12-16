@@ -1,17 +1,12 @@
 // EMA Lightning (Türkçe, tek ses) için tarayıcı çıkarımı: normalizer-tr (WASM) + 3 ONNX grafiği (text, sound, decoder).
-// mrfakename/ema-lightning-webgpu Space'indeki worker.js'in TypeScript uyarlaması. Yalnızca /tts-demo tarafından kullanılır.
+// mrfakename/ema-lightning-webgpu Space'indeki worker.js'in TypeScript uyarlaması. Dosya adresleri ve sağlama toplamları ../config.ts'de.
 import type { InferenceSession, Tensor } from 'onnxruntime-web'
+import { TTS_FILES, TTS_SAMPLE_RATE, TTS_WASM_URL } from '../config'
 
-export const EMA_REV = 'a2c8a396bc92754c63110f1b44e973106c9e7d22' // Space commit'i (sabit)
-const BASE = `https://huggingface.co/spaces/mrfakename/ema-lightning-webgpu/resolve/${EMA_REV}/onnx/`
-export const EMA_FILES = [
- { name: 'text', url: `${BASE}text.onnx`, bytes: 4_806_399 },
- { name: 'sound', url: `${BASE}sound.onnx`, bytes: 18_125_453 },
- { name: 'decoder', url: `${BASE}decoder.onnx`, bytes: 12_032_058 },
-] as const
-export const EMA_META_URL = `${BASE}meta.json`
-export const EMA_SAMPLE_RATE = 48000
-export const EMA_WASM_URL = '/tts-demo/normalizer-tr.wasm'
+export const EMA_FILES = TTS_FILES.filter(f => f.name !== 'meta') as ReadonlyArray<(typeof TTS_FILES)[number] & { name: 'text' | 'sound' | 'decoder' }>
+export const EMA_META_URL = TTS_FILES.find(f => f.name === 'meta')!.url
+export const EMA_SAMPLE_RATE = TTS_SAMPLE_RATE
+export const EMA_WASM_URL = TTS_WASM_URL
 
 type OrtModule = typeof import('onnxruntime-web')
 type Meta = { vocab: string[]; times: number[]; latent_dim: number }
@@ -21,13 +16,18 @@ export type EmaRuntime = { ort: OrtModule; text: InferenceSession; sound: Infere
 const MAX_WORD_FRAMES = 250, MAX_FRAMES = 3000
 const enc = new TextEncoder(), dec = new TextDecoder()
 
-export async function createEma(ort: OrtModule, models: Record<'text' | 'sound' | 'decoder', Uint8Array>, meta: Meta, wasm: ArrayBuffer): Promise<EmaRuntime> {
+export type EmaDevice = 'webgpu' | 'wasm'
+/** Oturumlar tek tek açılır: WebGPU EP aynı anda birden fazla oturum açılmasını reddediyor. */
+export async function createEma(ort: OrtModule, models: Record<'text' | 'sound' | 'decoder', Uint8Array>, meta: Meta, wasm: ArrayBuffer, device: EmaDevice = 'wasm'): Promise<EmaRuntime> {
  const norm = (await WebAssembly.instantiate(wasm, {})).instance.exports as unknown as Norm
- const opt = { executionProviders: ['wasm' as const], graphOptimizationLevel: 'all' as const }
+ const opt = { executionProviders: [device], graphOptimizationLevel: 'all' as const }
  const text = await ort.InferenceSession.create(models.text, opt)
  const sound = await ort.InferenceSession.create(models.sound, opt)
  const decoder = await ort.InferenceSession.create(models.decoder, opt)
  return { ort, text, sound, decoder, meta, stoi: new Map(meta.vocab.map((c, i) => [c, i])), norm }
+}
+export async function releaseEma(rt: EmaRuntime) {
+ await Promise.all([rt.text.release(), rt.sound.release(), rt.decoder.release()]).catch(() => {})
 }
 
 // ---- metin ön yüzü (ema_lightning/frontend.py) ----

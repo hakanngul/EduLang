@@ -165,14 +165,3 @@ export function chunkText(text: string, maxLen = 240): TtsChunk[] {
  if (chunks.length) chunks[chunks.length - 1].pauseMs = 0
  return chunks
 }
-
-// MMS-TTS Türkçe sözlüğü (vocab.json) yalnızca bu karakterleri tanır.
-const SUPPORTED = new Set("abcçdefgğhıijklmnoöprsştuüvyzâîû'-".split(''))
-// Sözlükte 5, 7, 8, 9 rakamları ve q/w/x yok; normalize sonrası sayılar zaten yazıya dökülür.
-export function toModelText(text: string): string {
- let s = trLower(text)
- s = s.replace(/[^\p{L}\p{M}' \-]/gu, ' ')
- s = s.replace(/(^|\s)x(?=\s|$)/g, '$1iks').replace(/q/g, 'k').replace(/w/g, 'v').replace(/x/g, 'ks')
- s = [...s].map(c => (SUPPORTED.has(c) || c === ' ' ? c : ' ')).join('')
- return s.replace(/\s+/g, ' ').trim()
-}
