@@ -5,9 +5,11 @@
 import type { InferenceSession, Tensor } from 'onnxruntime-web'
 import { TTS_ORT_PATH } from '../tts/config'
 import { phonemize, type ZerreLexicon } from './zerre-phonemize'
+import { sha256Hex } from '../tts/sha256'
+import { AHENK_FILES, AHENK_SAMPLE_RATE, ahenkSynth, createAhenk, type AhenkRuntime } from './ahenk/ahenk'
 import { createEma, emaSynth, EMA_FILES, EMA_META_URL, EMA_SAMPLE_RATE, EMA_WASM_URL, type EmaRuntime } from '../tts/ema/ema'
 
-export type DemoModel = 'zerre' | 'ema'
+export type DemoModel = 'zerre' | 'ema' | 'ahenk'
 export type DemoIn = { type: 'load'; model: DemoModel } | { type: 'synth'; id: number; model: DemoModel; text: string; voice: number }
 export type DemoOut =
  | { type: 'progress'; model: DemoModel; loaded: number; total: number }
@@ -75,6 +77,7 @@ function levelAudio(a: Float32Array): Float32Array {
 let zerre: InferenceSession | null = null
 let zerreLex: ZerreLexicon | null = null
 let ema: EmaRuntime | null = null
+let ahenk: AhenkRuntime | null = null
 const loading = new Map<DemoModel, Promise<void>>()
 
 async function loadZerre() {
@@ -132,11 +135,30 @@ async function synthZerre(text: string, voice: number) {
  return all
 }
 
+async function loadAhenk() {
+ const o = await getOrt()
+ const t0 = performance.now()
+ const total = AHENK_FILES.reduce((a, f) => a + f.bytes, 0)
+ const got = AHENK_FILES.map(() => 0)
+ const report = () => post({ type: 'progress', model: 'ahenk', loaded: got.reduce((a, b) => a + b, 0), total })
+ const files = await Promise.all(AHENK_FILES.map(async (f, i) => {
+  const r = await fetchBytes(f.url, DEMO_CACHE, 'ahenk', f.bytes, l => { got[i] = l; report() })
+  const hex = await sha256Hex(r.bytes.buffer as ArrayBuffer)
+  if (hex !== f.sha256) throw new Error(`${f.graph}.onnx sha256 uyuşmuyor`)
+  return r
+ }))
+ const t1 = performance.now()
+ const [text, cond, step, decoder] = files
+ ahenk = await createAhenk(o, { text: text.bytes, cond: cond.bytes, step: step.bytes, decoder: decoder.bytes })
+ await ahenkSynth(ahenk, 'merhaba.') // ısınma
+ post({ type: 'loaded', model: 'ahenk', bytes: files.reduce((a, f) => a + f.bytes.byteLength, 0), downloadMs: t1 - t0, initMs: performance.now() - t1, fromCache: files.every(f => f.fromCache), note: 'Ahenk Cep (kadın sesi, EMA Lightning ince ayarı, fp32 ONNX, 4 grafik, 48 kHz) + trnorm ön yüzü; sentetik (yapay zekâ) ses; ağırlıklar CC BY 4.0 — ozguradmin/ahenk-turkish-tts; oturum açma süresi ısınma cümlesini içerir' })
+}
+
 ctx.onmessage = (e: MessageEvent<DemoIn>) => {
  const m = e.data
  if (m.type === 'load') {
   if (!loading.has(m.model)) {
-   const p = (m.model === 'ema' ? loadEma() : loadZerre()).catch(err => {
+   const p = (m.model === 'ema' ? loadEma() : m.model === 'ahenk' ? loadAhenk() : loadZerre()).catch(err => {
     loading.delete(m.model)
     post({ type: 'error', model: m.model, message: err instanceof Error ? err.message : String(err) })
    })
@@ -147,12 +169,12 @@ ctx.onmessage = (e: MessageEvent<DemoIn>) => {
  void (async () => {
   try {
    await loading.get(m.model)
-   if (m.model === 'ema' ? !ema : !zerre) throw new Error('Model yüklenmedi')
+   if (m.model === 'ema' ? !ema : m.model === 'ahenk' ? !ahenk : !zerre) throw new Error('Model yüklenmedi')
    const t0 = performance.now()
-   const raw = m.model === 'ema' ? await emaSynth(ema!, m.text) : await synthZerre(m.text, m.voice)
+   const raw = m.model === 'ema' ? await emaSynth(ema!, m.text) : m.model === 'ahenk' ? await ahenkSynth(ahenk!, m.text) : await synthZerre(m.text, m.voice)
    const ms = performance.now() - t0
    const samples = levelAudio(raw)
-   post({ type: 'audio', id: m.id, model: m.model, samples, sampleRate: m.model === 'ema' ? EMA_SAMPLE_RATE : ZERRE_SAMPLE_RATE, ms }, [samples.buffer])
+   post({ type: 'audio', id: m.id, model: m.model, samples, sampleRate: m.model === 'ema' ? EMA_SAMPLE_RATE : m.model === 'ahenk' ? AHENK_SAMPLE_RATE : ZERRE_SAMPLE_RATE, ms }, [samples.buffer])
   } catch (err) {
    post({ type: 'error', model: m.model, id: m.id, message: err instanceof Error ? err.message : String(err) })
   }

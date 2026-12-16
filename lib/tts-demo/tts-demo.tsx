@@ -9,6 +9,7 @@ type Clip = { samples: Float32Array; sampleRate: number; ms: number }
 const MODELS: { id: DemoModel; label: string }[] = [
  { id: 'zerre', label: 'zerre-tts int8' },
  { id: 'ema', label: 'EMA Lightning' },
+ { id: 'ahenk', label: 'Ahenk Cep (kadın)' },
 ]
 const mb = (n?: number) => (n === undefined ? '–' : `${(n / 1048576).toFixed(1)} MB`)
 const sec = (ms?: number) => (ms === undefined ? '–' : `${(ms / 1000).toFixed(1)} sn`)
@@ -19,7 +20,7 @@ export function TtsDemo() {
  const srcRef = useRef<AudioBufferSourceNode | null>(null)
  const nextId = useRef(1)
  const pending = useRef(new Map<number, { key: string }>())
- const [stats, setStats] = useState<Record<DemoModel, Stat>>({ zerre: { state: 'idle' }, ema: { state: 'idle' } })
+ const [stats, setStats] = useState<Record<DemoModel, Stat>>({ zerre: { state: 'idle' }, ema: { state: 'idle' }, ahenk: { state: 'idle' } })
  const [clips, setClips] = useState<Record<string, Clip | 'busy' | { error: string }>>({})
  const [voice, setVoice] = useState(0)
  const [playing, setPlaying] = useState<string | null>(null)
@@ -121,18 +122,19 @@ export function TtsDemo() {
    <div className="overflow-x-auto">
     <table className="w-full border-collapse text-left">
      <thead><tr className="border-b">
-      <th className="p-2">Cümle</th><th className="p-2">zerre ham</th><th className="p-2">zerre sözlüklü</th><th className="p-2">EMA ham</th><th className="p-2">EMA sözlüklü</th>
+      <th className="p-2">Cümle</th><th className="p-2">zerre ham</th><th className="p-2">zerre sözlüklü</th><th className="p-2">EMA ham</th><th className="p-2">EMA sözlüklü</th><th className="p-2">Ahenk Cep ham</th><th className="p-2">Ahenk Cep sözlüklü</th>
      </tr></thead>
      <tbody>
       {SAMPLES.map((t, i) => (
        <tr key={i} className="border-b">
         <td className="p-2 align-top"><div>{t}</div><div className="text-xs opacity-60">→ {normalizeTechnicalText(t)}</div></td>
-        {cell(i, 'zerre', false)}{cell(i, 'zerre', true)}{cell(i, 'ema', false)}{cell(i, 'ema', true)}
+        {cell(i, 'zerre', false)}{cell(i, 'zerre', true)}{cell(i, 'ema', false)}{cell(i, 'ema', true)}{cell(i, 'ahenk', false)}{cell(i, 'ahenk', true)}
        </tr>
       ))}
      </tbody>
     </table>
    </div>
+   <p className="mt-4 text-xs opacity-70">Ahenk Cep sesi yapay zekâ ile üretilmiş sentetik bir sestir. Ahenk Cep — Ahenk (https://github.com/ozguradmin/ahenk-turkish-tts), CC BY 4.0; EMA Lightning (Apache-2.0) üzerine ince ayar.</p>
   </main>
  )
 }
