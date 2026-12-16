@@ -40,7 +40,7 @@ if (analyze) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'flcheck-'))
   try {
     execFileSync('flutter', ['create', '--no-pub', '--project-name', 'fcheck', '--platforms=web', dir], { stdio: 'ignore' })
-    const lib = path.join(dir, 'lib'); fs.rmSync(lib, { recursive: true, force: true }); fs.mkdirSync(lib)
+    const lib = path.join(dir, 'lib'); fs.rmSync(lib, { recursive: true, force: true }); fs.mkdirSync(lib); fs.rmSync(path.join(dir, 'test'), { recursive: true, force: true })
     for (const l of flutterLessons) { fs.writeFileSync(path.join(lib, l.slug.replace(/-/g, '_') + '.dart'), extractSolution(l.solution) + '\n'); analyzed++ }
     execFileSync('flutter', ['pub', 'get'], { cwd: dir, stdio: 'ignore' })
     try { execFileSync('flutter', ['analyze', '--no-fatal-infos', '--no-pub'], { cwd: dir, stdio: 'pipe' }) }
