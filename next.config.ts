@@ -1,6 +1,8 @@
 import type { NextConfig } from 'next'
 const config: NextConfig = {
   poweredByHeader: false,
+  // Yerel ağdaki diğer cihazların dev sunucusuna (HMR dahil) erişebilmesi için.
+  allowedDevOrigins: ['192.168.*.*', '10.*.*.*', '*.local'],
   output: process.env.ACADEMY_STANDALONE === '1' ? 'standalone' : undefined,
   async headers() {
     return [{source:'/:path*',headers:[
