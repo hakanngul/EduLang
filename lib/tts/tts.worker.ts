@@ -3,6 +3,7 @@
 import type { InferenceSession, Tensor } from 'onnxruntime-web'
 import { TTS_CACHE_NAME, TTS_MODEL_BYTES, TTS_MODEL_SHA256, TTS_MODEL_URL, TTS_ORT_PATH, TTS_SAMPLE_RATE } from './config'
 import { toModelText } from './normalize'
+import { sha256Hex } from './sha256'
 import { VOCAB } from './vocab'
 
 type OrtModule = typeof import('onnxruntime-web')
@@ -22,13 +23,8 @@ let session: InferenceSession | null = null
 let initPromise: Promise<void> | null = null
 let currentGen = 0
 
-async function sha256Hex(buf: ArrayBuffer) {
- const h = await crypto.subtle.digest('SHA-256', buf)
- return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join('')
-}
-
 async function downloadModel(): Promise<ArrayBuffer> {
- const cache = 'caches' in self ? await caches.open(TTS_CACHE_NAME).catch(() => null) : null
+ const cache = typeof caches !== 'undefined' ? await caches.open(TTS_CACHE_NAME).catch(() => null) : null
  const hit = cache ? await cache.match(TTS_MODEL_URL) : undefined
  if (hit) {
   post({ type: 'status', message: 'Ses modeli önbellekten yükleniyor' })
