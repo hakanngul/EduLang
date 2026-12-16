@@ -18,6 +18,7 @@ import { testAutomationCourses, testAutomationLessons } from './test-automation-
 import { rustGapModules, rustGapCourses, rustGapLessons } from './rust-gap.mjs';
 import { taProjects } from './test-automation-projects.mjs';
 import { pythonCourses, pythonLessons, pythonProjects, pythonGames } from './python-course.mjs';
+import { dartCourses, dartLessons, dartProjects, dartGames } from './dart-course.mjs';
 const db = new PrismaClient();
 const lessons = [
  ['merhaba-cargo','Kurulum ve Cargo','İlk Rust programını oluştur, derle ve çalıştır.',12,'cargo-lesson','Cargo, Rust projelerini oluşturur ve bağımlılıkları yönetir. rustup ile kararlı araç zincirini kurduktan sonra cargo new merhaba komutu, Cargo.toml ve src/main.rs içeren bir proje oluşturur. Proje dizininde cargo run, programı derleyip çalıştırır. Programın giriş noktası main fonksiyonudur.', ['Cargo projesinin yapısını tanı','println! ile terminale çıktı yaz'], 'fn main() {\n    println!("Merhaba, Rust!");\n}', 'selamla fonksiyonunu, verilen ismi kullanarak “Merhaba, Ada!” biçiminde bir String döndürecek şekilde tamamla.', 'fn selamla(isim: &str) -> String {\n    todo!()\n}\n\nfn main() {\n    println!("{}", selamla("Ada"));\n}', ['format! bir metni terminale yazmak yerine String olarak üretir.'], 'format!("Merhaba, {}!", isim) ifadesini fonksiyonun sonuna noktalı virgül eklemeden yaz.', 'selamla', ['"Ada"','"Deniz"','"İpek"'], ['Merhaba, Ada!','Merhaba, Deniz!','Merhaba, İpek!']],
@@ -103,6 +104,25 @@ try {
      await db.documentationSource.upsert({where:{id},create:{id,...source},update:source});
    }
  }
+ for (const course of dartCourses) {
+   await db.course.upsert({where:{id:course.id},create:{id:course.id,title:course.title,description:course.description,language:'dart'},update:{title:course.title,description:course.description,language:'dart'}});
+   for (const [index,[id,title]] of course.modules.entries()) {
+     const data={courseId:course.id,title,position:index+1};
+     await db.module.upsert({where:{id},create:{id,...data},update:data});
+   }
+ }
+ const dtPositions=new Map();
+ for (const {slug,sources,tests,...fields} of dartLessons) {
+   const position=(dtPositions.get(fields.moduleId)??0)+1;
+   dtPositions.set(fields.moduleId,position);
+   const data={...fields,position,tests:JSON.stringify(tests)};
+   await db.lesson.upsert({where:{slug},create:{slug,...data},update:data});
+   for (const [index,[title,url,edition]] of sources.entries()) {
+     const id=`${slug}-kaynak-${index+1}`;
+     const source={lessonId:slug,title,url,edition,verifiedAt:new Date('2026-12-16')};
+     await db.documentationSource.upsert({where:{id},create:{id,...source},update:source});
+   }
+ }
  const course = {title:'Rust Temelleri',description:'İlk programdan bağımsız bir Todo CLI uygulamasına kadar Rust’ın temel yapı taşlarını öğren ve uygula.'};
  await db.course.upsert({where:{id:'temeller'},update:course,create:{id:'temeller',...course}});
  await db.module.upsert({where:{id:'baslangic'},update:{},create:{id:'baslangic',courseId:'temeller',title:'Rust’a Başlangıç',position:1}});
@@ -156,7 +176,7 @@ try {
    const data={referenceSlug,prompt,options:shuffled,correctIndex:(correctIndex-rotation+options.length)%options.length,explanation,position:index};
    await db.reviewQuestion.upsert({where:{id},update:data,create:{id,...data}});
  }
- for (const [position,game] of [...games,...expandedGames,...seededRepairGames,...pythonGames].entries()) {
+ for (const [position,game] of [...games,...expandedGames,...seededRepairGames,...pythonGames,...dartGames].entries()) {
    const data={...game,position:position+1,verifiedAt:new Date(game.type==='REPAIR'?'2026-12-13':'2026-12-12')};
    await db.gameChallenge.upsert({where:{id:game.id},update:data,create:data});
  }
@@ -197,6 +217,7 @@ try {
    {slug:'fiber-gorev-api',courseId:'go-fiber',title:"Fiber ile Görev API'si",description:'Fiber ile rota, JSON, parametre doğrulama, hata yanıtı, middleware, handler testi ve veritabanı kalıcılığını adım adım kur.',archive:null,steps:['go-fiber-rota','go-fiber-json','go-fiber-parametreler','go-fiber-hata-yaniti','go-fiber-middleware','go-fiber-handler-testi','go-fiber-veritabani']},
    ...taProjects,
    ...pythonProjects,
+   ...dartProjects,
  ]){
    const {steps,...data}=project;
    await db.project.upsert({where:{slug:data.slug},create:data,update:data});
