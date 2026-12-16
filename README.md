@@ -19,6 +19,8 @@ npm run seed
 
 Bir terminalde `npm run start:runner`, diğerinde `npm run dev` çalıştır. Uygulama `http://localhost:3000` adresinde açılır. `npm run seed`, dersleri ve kaynakları Prisma ile yeniden yükler ve kullanıcı ilerlemesine dokunmaz.
 
+macOS'ta çalıştırıcıyı açılışta otomatik başlatmak için `scripts/launchd/install-runner-launchd.sh` çalıştır (LaunchAgent `dev.edulang.runner`, günlük `~/Library/Logs/edulang-runner.log`). Kaldırmak için `--uninstall` ver. Proje yolunda boşluk olabilir.
+
 Yönetici hesabı için önce normal kayıt oluştur, sonra sunucu ortamına `ACADEMY_ADMIN_EMAIL` değerini ekleyip `npm run seed` çalıştır. Bu e-posta ile eşleşen mevcut hesap yönetici rolü alır. İstemci üzerinden rol değiştirme yolu yoktur.
 
 ## Doğrulama
