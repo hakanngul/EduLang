@@ -53,6 +53,37 @@ async function downloadModel(): Promise<ArrayBuffer> {
  return out.buffer
 }
 
+// Model, VITS gürültü ölçeklerini grafiğe sabit olarak gömüyor (süre tahmini 0.8, gizli uzay 0.667).
+// Varsayılan değerlerde her çalıştırmada ton/hız biraz değişir ("her cümle başka ses"). Doğrulanmış
+// (SHA-256) model baytlarında bu iki float32 sabiti bellekte düşük değerle değiştirip sesi sabitleriz.
+// Dosya boyutu değişmez; önbellekteki özgün model bozulmaz.
+const NOISE_PATCHES: Array<{ offset: number; expected: number }> = [
+ { offset: 562153, expected: 0.8 }, // /duration_predictor/Constant_3
+ { offset: 956614, expected: 0.667 }, // /Constant_33
+]
+const NOISE_SCALE = 0.3
+
+function stabilizeVoice(model: Uint8Array) {
+ if (model.byteLength !== TTS_MODEL_BYTES) return
+ const view = new DataView(model.buffer, model.byteOffset, model.byteLength)
+ for (const p of NOISE_PATCHES) if (Math.abs(view.getFloat32(p.offset, true) - p.expected) > 1e-6) return // beklenmeyen model: dokunma
+ for (const p of NOISE_PATCHES) view.setFloat32(p.offset, NOISE_SCALE, true)
+}
+
+// Cümleler arası ses seviyesi dengesi: her parçayı aynı RMS'e getirir (tepe sınırlı).
+const TARGET_RMS = 0.07
+const PEAK_LIMIT = 0.95
+function levelAudio(a: Float32Array): Float32Array {
+ if (!a.length) return a
+ let sum = 0, peak = 0
+ for (let i = 0; i < a.length; i++) { const v = a[i]; sum += v * v; peak = Math.max(peak, Math.abs(v)) }
+ const rms = Math.sqrt(sum / a.length)
+ if (!(rms > 1e-4) || !(peak > 0)) return a
+ const gain = Math.min(TARGET_RMS / rms, PEAK_LIMIT / peak, 8)
+ for (let i = 0; i < a.length; i++) a[i] *= gain
+ return a
+}
+
 function encode(text: string): { ids: bigint[] } {
  // HF VitsTokenizer: add_blank=true -> her karakterin önüne/sonuna blank (id 0) ekle.
  const ids: bigint[] = [0n]
@@ -71,7 +102,7 @@ async function run(sess: InferenceSession, o: OrtModule, text: string): Promise<
  const attention_mask = new o.Tensor('int64', new BigInt64Array(ids.length).fill(1n), [1, ids.length])
  const out = await sess.run({ input_ids, attention_mask })
  const wave = out.waveform as Tensor
- return new Float32Array(wave.data as Float32Array)
+ return levelAudio(new Float32Array(wave.data as Float32Array))
 }
 
 function usable(samples: Float32Array) {
@@ -89,6 +120,7 @@ async function init() {
  o.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 2) : 1
  ort = o
  const model = new Uint8Array(await downloadModel())
+ stabilizeVoice(model)
  post({ type: 'status', message: 'Ses modeli başlatılıyor' })
  if ('gpu' in navigator) {
   try {
