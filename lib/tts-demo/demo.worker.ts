@@ -1,15 +1,13 @@
 /// <reference lib="webworker" />
 // /tts-demo: farklı TTS modellerini aynı arayüzle karşılaştırmak için ayrı Web Worker.
-// Üretim sesinden (lib/tts) bağımsızdır; yalnızca yapılandırma ve sözcük dağarcığı dosyalarını paylaşır.
+// EMA çıkarım kodunu (lib/tts/ema) ve ORT yolunu üretimle paylaşır; kendi önbelleğini kullanır.
 // Tüm modeller adil karşılaştırma için WASM (CPU) üzerinde çalışır.
 import type { InferenceSession, Tensor } from 'onnxruntime-web'
-import { TTS_CACHE_NAME, TTS_MODEL_BYTES, TTS_MODEL_URL, TTS_ORT_PATH, TTS_SAMPLE_RATE } from '../tts/config'
-import { toModelText } from '../tts/normalize'
-import { VOCAB } from '../tts/vocab'
+import { TTS_ORT_PATH } from '../tts/config'
 import { phonemize, type ZerreLexicon } from './zerre-phonemize'
-import { createEma, emaSynth, EMA_FILES, EMA_META_URL, EMA_SAMPLE_RATE, EMA_WASM_URL, type EmaRuntime } from './ema/ema'
+import { createEma, emaSynth, EMA_FILES, EMA_META_URL, EMA_SAMPLE_RATE, EMA_WASM_URL, type EmaRuntime } from '../tts/ema/ema'
 
-export type DemoModel = 'mms' | 'zerre' | 'ema'
+export type DemoModel = 'zerre' | 'ema'
 export type DemoIn = { type: 'load'; model: DemoModel } | { type: 'synth'; id: number; model: DemoModel; text: string; voice: number }
 export type DemoOut =
  | { type: 'progress'; model: DemoModel; loaded: number; total: number }
@@ -62,15 +60,6 @@ async function fetchBytes(url: string, cacheName: string, model: DemoModel, expe
  return { bytes: out, fromCache: false }
 }
 
-// Üretimdeki ses sabitleme yaması (lib/tts/tts.worker.ts ile aynı sabitler): MMS gürültü ölçeklerini 0.3'e çeker.
-function stabilizeMms(model: Uint8Array) {
- if (model.byteLength !== TTS_MODEL_BYTES) return
- const view = new DataView(model.buffer, model.byteOffset, model.byteLength)
- const patches = [{ offset: 562153, expected: 0.8 }, { offset: 956614, expected: 0.667 }]
- for (const p of patches) if (Math.abs(view.getFloat32(p.offset, true) - p.expected) > 1e-6) return
- for (const p of patches) view.setFloat32(p.offset, 0.3, true)
-}
-
 // Üretimdeki seviye eşitleme: tüm çıktılar aynı RMS'e getirilir.
 function levelAudio(a: Float32Array): Float32Array {
  if (!a.length) return a
@@ -83,21 +72,10 @@ function levelAudio(a: Float32Array): Float32Array {
  return a
 }
 
-let mms: InferenceSession | null = null
 let zerre: InferenceSession | null = null
 let zerreLex: ZerreLexicon | null = null
 let ema: EmaRuntime | null = null
 const loading = new Map<DemoModel, Promise<void>>()
-
-async function loadMms() {
- const o = await getOrt()
- const t0 = performance.now()
- const { bytes, fromCache } = await fetchBytes(TTS_MODEL_URL, TTS_CACHE_NAME, 'mms', TTS_MODEL_BYTES)
- const t1 = performance.now()
- stabilizeMms(bytes)
- mms = await o.InferenceSession.create(bytes, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' })
- post({ type: 'loaded', model: 'mms', bytes: bytes.byteLength, downloadMs: t1 - t0, initMs: performance.now() - t1, fromCache, note: 'MMS-TTS Türkçe (VITS), ses sabitleme yamasıyla — üretimdeki gibi' })
-}
 
 async function loadZerre() {
  const o = await getOrt()
@@ -130,23 +108,6 @@ async function loadEma() {
  post({ type: 'loaded', model: 'ema', bytes: files.reduce((a, f) => a + f.bytes.byteLength, 0) + wasm.byteLength, downloadMs: t1 - t0, initMs: performance.now() - t1, fromCache: files.every(f => f.fromCache), note: 'EMA Lightning (8,6M parametre, fp32 ONNX, tek ses, 48 kHz) + normalizer-tr WASM (1,3 MB); oturum açma süresi ısınma cümlesini içerir' })
 }
 
-function encodeMms(text: string) {
- const ids: bigint[] = [0n]
- for (const ch of toModelText(text)) { const id = VOCAB[ch]; if (id !== undefined) ids.push(BigInt(id), 0n) }
- return ids
-}
-
-async function synthMms(text: string) {
- const o = await getOrt()
- const ids = encodeMms(text)
- if (ids.length <= 1) return new Float32Array(0)
- const out = await mms!.run({
-  input_ids: new o.Tensor('int64', BigInt64Array.from(ids), [1, ids.length]),
-  attention_mask: new o.Tensor('int64', new BigInt64Array(ids.length).fill(1n), [1, ids.length]),
- })
- return new Float32Array((out.waveform as Tensor).data as Float32Array)
-}
-
 async function synthZerre(text: string, voice: number) {
  const o = await getOrt()
  const sentences = text.replace(/\s+/g, ' ').trim().split(/(?<=[.!?…])\s+/).filter(Boolean)
@@ -175,7 +136,7 @@ ctx.onmessage = (e: MessageEvent<DemoIn>) => {
  const m = e.data
  if (m.type === 'load') {
   if (!loading.has(m.model)) {
-   const p = (m.model === 'mms' ? loadMms() : m.model === 'ema' ? loadEma() : loadZerre()).catch(err => {
+   const p = (m.model === 'ema' ? loadEma() : loadZerre()).catch(err => {
     loading.delete(m.model)
     post({ type: 'error', model: m.model, message: err instanceof Error ? err.message : String(err) })
    })
@@ -186,12 +147,12 @@ ctx.onmessage = (e: MessageEvent<DemoIn>) => {
  void (async () => {
   try {
    await loading.get(m.model)
-   if (m.model === 'mms' ? !mms : m.model === 'ema' ? !ema : !zerre) throw new Error('Model yüklenmedi')
+   if (m.model === 'ema' ? !ema : !zerre) throw new Error('Model yüklenmedi')
    const t0 = performance.now()
-   const raw = m.model === 'mms' ? await synthMms(m.text) : m.model === 'ema' ? await emaSynth(ema!, m.text) : await synthZerre(m.text, m.voice)
+   const raw = m.model === 'ema' ? await emaSynth(ema!, m.text) : await synthZerre(m.text, m.voice)
    const ms = performance.now() - t0
    const samples = levelAudio(raw)
-   post({ type: 'audio', id: m.id, model: m.model, samples, sampleRate: m.model === 'mms' ? TTS_SAMPLE_RATE : m.model === 'ema' ? EMA_SAMPLE_RATE : ZERRE_SAMPLE_RATE, ms }, [samples.buffer])
+   post({ type: 'audio', id: m.id, model: m.model, samples, sampleRate: m.model === 'ema' ? EMA_SAMPLE_RATE : ZERRE_SAMPLE_RATE, ms }, [samples.buffer])
   } catch (err) {
    post({ type: 'error', model: m.model, id: m.id, message: err instanceof Error ? err.message : String(err) })
   }
