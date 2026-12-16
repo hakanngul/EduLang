@@ -1,0 +1,23 @@
+// Dart ve Flutter akademisi terimleri.
+export const DART_FLUTTER: Record<string, string> = {
+  flutter: 'flatır', dart: 'dart', widget: 'vicet', widgets: 'vicetler', statefulwidget: 'steytful vicet',
+  statelesswidget: 'steytles vicet', stateful: 'steytful', stateless: 'steytles', setstate: 'set steyt',
+  initstate: 'init steyt', dispose: 'dispoz', listview: 'list vyu', gridview: 'grid vyu', mediaquery: 'medya kuiri',
+  changenotifier: 'çeync notifayır', valuenotifier: 'velyu notifayır', pubspec: 'pab spek',
+  jsondecode: 'ceyson dikod', jsonencode: 'ceyson inkod', formatexception: 'format ekspışın',
+  stateerror: 'steyt erır', tolist: 'tu list', materialapp: 'matiryal ep', material: 'matiryal',
+  scaffold: 'iskafold', appbar: 'ep bar', navigator: 'nevigeytır', controller: 'kontrolır',
+  builder: 'bildır', riverpod: 'rivırpod', bloc: 'blok', cubit: 'kyubit', futurebuilder: 'fyuçır bildır',
+  streambuilder: 'strim bildır', textfield: 'tekst fild', texteditingcontroller: 'tekst editin kontrolır',
+  floatingactionbutton: 'floytin akşın batın', iconbutton: 'aykon batın', listtile: 'list tayl',
+  onpressed: 'on prest', onchanged: 'on çeyncd', hero: 'hiro', tween: 'tuvin',
+  animationcontroller: 'enimeyşın kontrolır', inheritedwidget: 'inheritıd vicet', buildcontext: 'bild kontekst',
+  layoutbuilder: 'leyavt bildır', thememode: 'tim mod', colorscheme: 'kalır skim', copywith: 'kopi vit',
+  defaulttargetplatform: 'difolt target platform', methodchannel: 'metod çenıl', semantics: 'semantiks',
+  checkbox: 'çek boks', slider: 'slaydır', drawer: 'dror', expanded: 'ekspendıd', flex: 'fleks',
+  flexible: 'fleksıbıl', constraints: 'konstreyntler', snapshot: 'snepşot', asset: 'eset', assets: 'esetler',
+  tester: 'testır', errorbuilder: 'erır bildır', itembuilder: 'aytım bildır', itemcount: 'aytım kavnt',
+  dismissible: 'dismisıbıl', animatedswitcher: 'enimeytıd sviçır', patherror: 'pas erır',
+  textstyle: 'tekst stayl', padding: 'pedin', column: 'kolım', row: 'ro', stack: 'stek', hotreload: 'hot riload',
+  dev: 'dev', pump: 'pamp', entertext: 'enter tekst', pumpwidget: 'pamp vicet',
+};

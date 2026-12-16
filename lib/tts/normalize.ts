@@ -1,4 +1,5 @@
 // Teknik Türkçe metni (Rust/kod terimleri dahil) TTS modelinin doğru okuyacağı düz yazıya çevirir.
+import { applyLexicon } from './lexicon'
 
 const ONES = ['', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz']
 const TENS = ['', 'on', 'yirmi', 'otuz', 'kırk', 'elli', 'altmış', 'yetmiş', 'seksen', 'doksan']
@@ -52,18 +53,11 @@ const WORD_RULES: Array<[RegExp, Replacer]> = [
  [/\bstruct\b/gi, 'strakt'],
  [/\benum\b/gi, 'inam'],
  [/\bmatch\b/g, 'maç'],
- [/\bRust\b/g, 'Rast'],
- [/\bCargo\b/g, 'Kargo'],
  [/\bunwrap\b/g, 'anrap'],
  [/\bNone\b/g, 'non'],
  [/\bSome\b/g, 'sam'],
  [/\bOption\b/g, 'opşın'],
  [/\bResult\b/g, 'rizalt'],
- [/\bTypeScript\b/g, 'taypskript'],
- [/\bJavaScript\b/g, 'cavaskript'],
- [/\bPython\b/g, 'payton'],
- [/\bFlutter\b/g, 'flatır'],
- [/\bDart\b/g, 'dart'],
 ]
 
 const SYMBOL_RULES: Array<[RegExp, string]> = [
@@ -125,16 +119,25 @@ export function normalizeTechnicalText(text: string): string {
  s = s.replace(/[\[\]{}()]/g, ', ')
  // Madde işaretleri ve fazla boşluklar.
  s = s.replace(/^\s*[-•*]\s+/gm, '').replace(/[ \t]+/g, ' ').replace(/\s*,(\s*,)+/g, ',').replace(/ ,/g, ',')
+ s = applyLexicon(s)
  return s.replace(/\n{2,}/g, '\n').trim()
 }
 
 export type TtsChunk = { text: string; pauseMs: number }
 
 /** Metni cümle bazında böler; uzun cümleleri virgülden, hâlâ uzunsa kelime sınırından kırar. */
-export function chunkText(text: string, maxLen = 160): TtsChunk[] {
+export function chunkText(text: string, maxLen = 240): TtsChunk[] {
  const chunks: TtsChunk[] = []
  const push = (t: string, pauseMs: number) => { const v = t.trim(); if (v) chunks.push({ text: v, pauseMs }) }
- const sentences = text.split(/(?<=[.!?…])\s+|\n+/)
+ // Çok kısa cümleler (başlıklar) kendi parçası olursa farklı bir ses gibi duyulur: sonrakiyle birleştir.
+ const sentences: string[] = []
+ for (const raw of text.split(/(?<=[.!?…])\s+|\n+/)) {
+  const t = raw.trim()
+  if (!t) continue
+  const last = sentences[sentences.length - 1]
+  if (last !== undefined && last.length < 40 && (last + ' ' + t).length <= maxLen) sentences[sentences.length - 1] = `${last} ${t}`
+  else sentences.push(t)
+ }
  for (const sentence of sentences) {
   const s = sentence.trim()
   if (!s) continue
