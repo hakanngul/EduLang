@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto'
 import { db } from '@/lib/db'
 import { runnerEndpoint } from '@/lib/runner-endpoint'
 import { buildHarness, judge, newMarker, stripMarkers } from '@/lib/python-harness.mjs'
+import * as dartHarness from '@/lib/dart-harness.mjs'
 
 type Case=[string,string]
 export type RepairAnswer={cases:Case[];hints:string[];solution:string}
@@ -63,6 +64,19 @@ export async function runRepair(language:string,code:string,cases:Case[]){
   const diagnostics=stripMarkers(result.diagnostics||'',pyMarker).slice(0,16000)
   return {unavailable:false,diagnostics,passed:Boolean(verdict.allPassed),passedCount:verdict.passed}
  }
+ if(language==='dart'){
+  const suite={mode:'function',cases:cases.map(([call,expected])=>({call,expected}))}
+  const dMarker=dartHarness.newMarker()
+  let result:RunnerResult
+  try{
+   const response=await fetch(runnerEndpoint(),{method:'POST',headers:{'content-type':'application/json',authorization:`Bearer ${process.env.RUNNER_TOKEN}`},body:JSON.stringify({code:dartHarness.buildHarness(code,suite,dMarker),profile:'dart'}),signal:AbortSignal.timeout(17000)})
+   if(!response.ok)return {unavailable:true,diagnostics:'Dart çalıştırıcısı şu anda yanıt vermiyor.',passed:false,passedCount:0}
+   result=await response.json() as RunnerResult
+  }catch{return {unavailable:true,diagnostics:'Dart çalıştırıcısına ulaşılamadı.',passed:false,passedCount:0}}
+  const verdict=dartHarness.judge(result.output||'',suite,dMarker)
+  const diagnostics=dartHarness.stripMarkers(result.diagnostics||'',dMarker).slice(0,16000)
+  return {unavailable:false,diagnostics,passed:Boolean(verdict.allPassed),passedCount:verdict.passed}
+ }
  return {unavailable:true,diagnostics:'Bu oyun dili desteklenmiyor.',passed:false,passedCount:0}
 }
 export function repairTips(language:string,diagnostics:string){
@@ -78,6 +92,11 @@ export function repairTips(language:string,diagnostics:string){
   if(/TypeError/.test(diagnostics))tips.push('TypeError: işlemdeki değerlerin türlerini karşılaştır.')
   if(/KeyError/.test(diagnostics))tips.push('KeyError: anahtar yoksa get() veya in ile kontrol et.')
   if(/ZeroDivisionError/.test(diagnostics))tips.push('ZeroDivisionError: bölmeden önce paydanın sıfır olup olmadığına bak.')
+ }else if(language==='dart'){
+  if(/Expected ';'|Expected an identifier|Expected to find/.test(diagnostics))tips.push('Sözdizimi hatası: noktalı virgül, parantez ve süslü parantezleri kontrol et.')
+  if(/isn't defined|Undefined name/.test(diagnostics))tips.push('Tanımsız ad: değişken veya fonksiyonun kullanıldığı yerde tanımlı olduğundan emin ol.')
+  if(/can't be assigned|isn't a subtype|argument type/.test(diagnostics))tips.push('Tür uyuşmazlığı: atanan değerin türüyle değişkenin türünü karşılaştır.')
+  if(/nullable|can't be used as a|null check/.test(diagnostics))tips.push('Null safety: String? gibi nullable değeri ?, ?? veya null kontrolüyle kullan.')
  }else{
   if(/cannot use/.test(diagnostics))tips.push('Dönüş türü ve ifadenin türü uyuşmuyor. Fonksiyon imzasını kontrol et.')
   if(/index out of range/.test(diagnostics))tips.push('Slice indekslemeden önce uzunluğu kontrol et.')

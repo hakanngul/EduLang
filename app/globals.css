@@ -417,14 +417,14 @@ progress::-webkit-progress-bar{background:#322a36}progress::-webkit-progress-val
 .rust-landing .ac-hero h1{background:linear-gradient(105deg,#fff 14%,var(--ac-bright) 62%,var(--ac) 100%);background-clip:text;-webkit-text-fill-color:transparent}
 
 /* Academy ortak arka plan: ana sayfa hero'su (lacivert + mavi ışıma + ince grid). Vurgu rengi glow olarak eklenir. */
-body:has(.neon,.go-surface,.ta-surface,.py-surface,.playground,.games-page){--bgx:#4a78c4;--bg:#0c1422;background:#0c1422}
+body:has(.neon,.go-surface,.ta-surface,.py-surface,.dart-surface,.playground,.games-page){--bgx:#4a78c4;--bg:#0c1422;background:#0c1422}
 body:has(.go-surface){--bgx:#00add8}
 body:has(.ta-surface){--bgx:#8e75f0}
 body:has(.py-surface){--bgx:#4cc38a}
-body:has(.neon:not(.go-surface):not(.ta-surface):not(.py-surface)){--bgx:#ff8054}
-body:has(.neon,.go-surface,.ta-surface,.py-surface,.playground,.games-page)::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 67% 12%,#25416078,transparent 48%),radial-gradient(ellipse at 7% 100%,#2937574d,transparent 40%),radial-gradient(ellipse 50% 38% at 85% 0,color-mix(in srgb,var(--bgx) 10%,transparent),transparent 70%),#0c1422}
-body:has(.neon,.go-surface,.ta-surface,.py-surface,.playground,.games-page)::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.16;background-image:linear-gradient(#849bc326 1px,transparent 1px),linear-gradient(90deg,#849bc326 1px,transparent 1px);background-size:48px 48px;mask-image:linear-gradient(180deg,#000,transparent 70%)}
-body:has(.neon,.go-surface,.ta-surface,.py-surface,.playground,.games-page) .site-header{background:#0d1420cc}
+body:has(.neon:not(.go-surface):not(.ta-surface):not(.py-surface):not(.dart-surface)){--bgx:#ff8054}
+body:has(.neon,.go-surface,.ta-surface,.py-surface,.dart-surface,.playground,.games-page)::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 67% 12%,#25416078,transparent 48%),radial-gradient(ellipse at 7% 100%,#2937574d,transparent 40%),radial-gradient(ellipse 50% 38% at 85% 0,color-mix(in srgb,var(--bgx) 10%,transparent),transparent 70%),#0c1422}
+body:has(.neon,.go-surface,.ta-surface,.py-surface,.dart-surface,.playground,.games-page)::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.16;background-image:linear-gradient(#849bc326 1px,transparent 1px),linear-gradient(90deg,#849bc326 1px,transparent 1px);background-size:48px 48px;mask-image:linear-gradient(180deg,#000,transparent 70%)}
+body:has(.neon,.go-surface,.ta-surface,.py-surface,.dart-surface,.playground,.games-page) .site-header{background:#0d1420cc}
 /* /projeler: neon kart dili (academy rengi --ac ile gelir) */
 .pj-hero{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:22px}.pj-hero h1{margin:0}
 .pj-stats{display:flex;gap:10px;margin:0}.pj-stats div{min-width:84px;padding:10px 14px;border:1px solid #2a3550;border-radius:10px;background:#0f1626b3}.pj-stats dt{font:11px var(--mono);color:#9fb0cc;text-transform:uppercase}.pj-stats dd{margin:2px 0 0;font-size:24px;font-weight:750;letter-spacing:-.03em}
@@ -480,3 +480,25 @@ html{overflow-x:clip}
 .python-editor .window-bar,.python-editor .console-bar{background:var(--ac-bar);border-color:var(--ac-border)}.python-editor .file-tab{border-color:var(--ac);color:var(--ac-text)}.python-editor .file-tab span{color:var(--ac)}.python-editor .edition{color:var(--ac-bright)}
 .python-editor .window-dots i:first-child{background:var(--ac)}.python-editor .window-dots i:nth-child(2){background:var(--ac-bright)}.python-editor .window-dots i:nth-child(3){background:var(--ac-text)}
 .python-editor .console-output{background:var(--ac-editor);color:var(--ac-text)}.python-editor .console-bar>span{color:var(--ac-text)}.python-editor .diagnostic svg{color:var(--ac)}
+.dart-surface{--bgx:#ec5fa8}
+body:has(.dart-surface){--bgx:#ec5fa8}
+.dart-surface{--accent:var(--ac);--accent-deep:var(--ac);color:#f3f0ff}
+.dart-surface :focus-visible,.dart-editor :focus-visible{outline-color:var(--ac-bright)}
+.dart-surface .section-label{color:var(--ac-bright)}
+.dart-surface .section-label>span{background:var(--ac)}
+.dart-surface .button-primary,.dart-editor .button-primary{background:var(--ac);border-color:var(--ac-bright);color:var(--ac-on);box-shadow:0 4px 16px color-mix(in srgb,var(--ac) 20%,transparent),inset 0 1px #ffffff55}
+.dart-surface .button-primary:hover,.dart-editor .button-primary:hover{background:var(--ac-bright);border-color:var(--ac-bright)}
+.dart-surface .button-outline,.dart-editor .button-outline{background:var(--ac-bg-to);border-color:var(--ac-border);color:var(--ac-text)}
+.dart-surface .button-outline:hover,.dart-editor .button-outline:hover{background:var(--ac-bg-from);border-color:var(--ac-bright)}
+.dart-surface .button-ghost,.dart-editor .button-ghost{color:var(--ac-text)}
+.dart-surface .button-ghost:hover,.dart-editor .button-ghost:hover{background:var(--ac-bg-from)}
+.dart-surface .course-panel,.dart-surface .lesson-workspace{border-color:var(--ac-border);background:var(--ac-panel)}
+.dart-surface .lesson-icon,.dart-surface .course-number{border-color:var(--ac-border);background:var(--ac-chip);color:var(--ac-bright)}
+.dart-surface .course-row:hover{background:var(--ac-bg-from)}
+.dart-surface .course-row:hover h3,.dart-surface .save-note a,.dart-surface .source a,.dart-surface .course-progress,.dart-surface .lesson-meta span:nth-child(2){color:var(--ac-bright)}
+.dart-surface .example-code{border-color:var(--ac-border);background:var(--ac-editor)}
+.dart-surface{color:#fbeaf4}
+.dart-editor{border-color:var(--ac-border);background:var(--ac-editor);box-shadow:0 16px 55px #2a0a1c6b}
+.dart-editor .window-bar,.dart-editor .console-bar{background:var(--ac-bar);border-color:var(--ac-border)}.dart-editor .file-tab{border-color:var(--ac);color:var(--ac-text)}.dart-editor .file-tab span{color:var(--ac)}.dart-editor .edition{color:var(--ac-bright)}
+.dart-editor .window-dots i:first-child{background:var(--ac)}.dart-editor .window-dots i:nth-child(2){background:var(--ac-bright)}.dart-editor .window-dots i:nth-child(3){background:var(--ac-text)}
+.dart-editor .console-output{background:var(--ac-editor);color:var(--ac-text)}.dart-editor .console-bar>span{color:var(--ac-text)}.dart-editor .diagnostic svg{color:var(--ac)}

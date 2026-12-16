@@ -24,13 +24,19 @@ export const palette = (monaco:Monaco) => {
    {token:'keyword',foreground:'6FD6A2'},{token:'string',foreground:'E6D68A'},{token:'comment',foreground:'6F8F80'},{token:'number',foreground:'A9C8F5'},
   ],colors:{'editor.background':'#0A1A14','editor.foreground':'#E3F5EC','editorLineNumber.foreground':'#547565','editorLineNumber.activeForeground':'#9FDFC0','editor.lineHighlightBackground':'#102a20','editorCursor.foreground':'#4CC38A','editor.selectionBackground':'#1F5A41'}
  })
+monaco.editor.defineTheme('academy-dart',{
+  base:'vs-dark',inherit:true,rules:[
+   {token:'keyword',foreground:'F7A6CF'},{token:'string',foreground:'F6D88A'},{token:'comment',foreground:'9B7A8E'},{token:'number',foreground:'A9C8F5'},
+  ],colors:{'editor.background':'#1A0B15','editor.foreground':'#F6D3E6','editorLineNumber.foreground':'#7A5469','editorLineNumber.activeForeground':'#F7A6CF','editor.lineHighlightBackground':'#2E1426','editorCursor.foreground':'#EC5FA8','editor.selectionBackground':'#6B2B54'}
+ })
 }
 const editorMeta={
  rust:{label:'Rust',endpoint:'/api/calistir',file:'main.rs',edition:'RUST 2024',monaco:'rust',theme:'academy',running:'Derleniyor…',cls:''},
  go:{label:'Go',endpoint:'/api/go/calistir',file:'main.go',edition:'GO 1.27',monaco:'go',theme:'academy-go',running:'Derleniyor…',cls:'go-editor'},
  python:{label:'Python',endpoint:'/api/python/calistir',file:'main.py',edition:'PYTHON 3.14',monaco:'python',theme:'academy-python',running:'Çalıştırılıyor…',cls:'python-editor'},
+ dart:{label:'Dart',endpoint:'/api/dart/calistir',file:'main.dart',edition:'DART 3.14',monaco:'java',theme:'academy-dart',running:'Çalıştırılıyor…',cls:'dart-editor'},
 } as const
-export function CodeEditor({starter,lesson,compact=false,language='rust'}:{starter:string;lesson?:string;compact?:boolean;language?:'rust'|'go'|'python'}){
+export function CodeEditor({starter,lesson,compact=false,language='rust'}:{starter:string;lesson?:string;compact?:boolean;language?:'rust'|'go'|'python'|'dart'}){
  const meta=editorMeta[language]
  const [code,setCode] = useState(starter)
  const [result,setResult] = useState<Result>()
