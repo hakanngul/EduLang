@@ -6,6 +6,10 @@ Rust kodu Next.js sürecinde çalışmaz. Ayrı HTTP servisinin başlattığı g
 
 Go dersleri ve Kodu Onar görevleri şu anda resmî Go Playground hizmetini kullanır. Kod ve sunucuda eklenen testler bu dış hizmete gider. Kullanıcıların editöre gizli anahtar veya özel veri yazmaması gerekir. Yerel Go sandbox'ı devreye alınmadan hizmetin kendi Go çalıştırıcısı varmış gibi sunulmamalıdır.
 
+## Dart profili
+
+`profile: "dart"` istekleri `RUNNER_DART_IMAGE` (varsayılan `dart:stable`) imajında çalışır. Docker sınırları Rust/Python profiliyle aynıdır (ağ kapalı, salt okunur kök, yetkisiz kullanıcı, yetenekler düşürülmüş, bellek/süreç/dosya sınırları, geçici `/tmp`). `HOME=/tmp` verilir; kod `dart run main.dart` ile 12 saniye zaman aşımıyla çalışır (ilk çalıştırma JIT derlemesi içerir); süre aşımı `124` koduyla biter. İmaj `--pull=never` ile çalıştığı için önceden çekilmelidir (`docker pull dart:stable`). Üretimde Dart dersleri, çalıştırıcı bu profille yeniden dağıtılıp doğrulanmadan canlıya açılmaz.
+
 ## Python profili
 
 Aynı servis `profile: "python"` ile gelen istekleri `RUNNER_PYTHON_IMAGE` (varsayılan `python:3.14-slim`) imajında çalıştırır. Docker sınırları Rust profiliyle aynıdır: ağ kapalı, salt okunur kök dosya sistemi, yetkisiz kullanıcı, tüm yetenekler düşürülmüş, bellek/süreç/dosya sınırları, geçici `/tmp`. Kod `python -I -B main.py` ile 5 saniye zaman aşımıyla çalışır; süre aşımı `124` koduyla biter. Rust toolchain ve ders kitaplıkları bu profile bağlanmaz. İmaj `--pull=never` ile çalıştığı için çalıştırıcı makinede önceden çekilmelidir (`docker pull python:3.14-slim`). Üretimde Python dersleri, çalıştırıcı bu profille yeniden dağıtılıp doğrulanmadan canlıya açılmaz.
