@@ -21,7 +21,7 @@ const pythonRun = `cat > main.py
         case "$status" in 137|143) exit 124 ;; *) exit "$status" ;; esac`;
 const dartImage = process.env.RUNNER_DART_IMAGE || 'dart:stable';
 const dartRun = `cat > main.dart
-        timeout -k 1 12 dart run --disable-analytics main.dart
+        timeout -k 1 12 dart run main.dart
         status=$?
         case "$status" in 137|143) exit 124 ;; *) exit "$status" ;; esac`;
 const runtime = process.env.RUNNER_RUNTIME;
