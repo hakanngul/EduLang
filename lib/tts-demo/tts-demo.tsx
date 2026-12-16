@@ -10,6 +10,7 @@ const MODELS: { id: DemoModel; label: string }[] = [
  { id: 'mms', label: 'MMS-TTS (şu anki)' },
  { id: 'zerre', label: 'zerre-tts int8' },
  { id: 'ema', label: 'EMA Lightning' },
+ { id: 'ahenk', label: 'Ahenk Cep (kadın)' },
 ]
 const mb = (n?: number) => (n === undefined ? '–' : `${(n / 1048576).toFixed(1)} MB`)
 const sec = (ms?: number) => (ms === undefined ? '–' : `${(ms / 1000).toFixed(1)} sn`)
@@ -20,7 +21,7 @@ export function TtsDemo() {
  const srcRef = useRef<AudioBufferSourceNode | null>(null)
  const nextId = useRef(1)
  const pending = useRef(new Map<number, { key: string }>())
- const [stats, setStats] = useState<Record<DemoModel, Stat>>({ mms: { state: 'idle' }, zerre: { state: 'idle' }, ema: { state: 'idle' } })
+ const [stats, setStats] = useState<Record<DemoModel, Stat>>({ mms: { state: 'idle' }, zerre: { state: 'idle' }, ema: { state: 'idle' }, ahenk: { state: 'idle' } })
  const [clips, setClips] = useState<Record<string, Clip | 'busy' | { error: string }>>({})
  const [voice, setVoice] = useState(0)
  const [playing, setPlaying] = useState<string | null>(null)
@@ -95,7 +96,7 @@ export function TtsDemo() {
   <main className="mx-auto max-w-7xl p-6 text-sm">
    <h1 className="mb-1 text-2xl font-bold">TTS karşılaştırma (yalnızca geliştirme)</h1>
    <p className="mb-4 opacity-80">Aynı cümleler okunuş sözlüğü olmadan (“ham”) ve sözlükle (“sözlüklü”) seslendirilir. Tüm modeller tarayıcıda WASM (CPU) ile çalışır; süreler bu cihaza aittir. Ses seviyeleri eşitlenir. Modeller ilk dinlemede indirilir.</p>
-   <section className="mb-6 grid gap-3 md:grid-cols-3">
+   <section className="mb-6 grid gap-3 md:grid-cols-4">
     {MODELS.map(m => {
      const s = stats[m.id]
      return (
@@ -122,18 +123,19 @@ export function TtsDemo() {
    <div className="overflow-x-auto">
     <table className="w-full border-collapse text-left">
      <thead><tr className="border-b">
-      <th className="p-2">Cümle</th><th className="p-2">MMS ham</th><th className="p-2">MMS sözlüklü</th><th className="p-2">zerre ham</th><th className="p-2">zerre sözlüklü</th><th className="p-2">EMA ham</th><th className="p-2">EMA sözlüklü</th>
+      <th className="p-2">Cümle</th><th className="p-2">MMS ham</th><th className="p-2">MMS sözlüklü</th><th className="p-2">zerre ham</th><th className="p-2">zerre sözlüklü</th><th className="p-2">EMA ham</th><th className="p-2">EMA sözlüklü</th><th className="p-2">Ahenk Cep ham</th><th className="p-2">Ahenk Cep sözlüklü</th>
      </tr></thead>
      <tbody>
       {SAMPLES.map((t, i) => (
        <tr key={i} className="border-b">
         <td className="p-2 align-top"><div>{t}</div><div className="text-xs opacity-60">→ {normalizeTechnicalText(t)}</div></td>
-        {cell(i, 'mms', false)}{cell(i, 'mms', true)}{cell(i, 'zerre', false)}{cell(i, 'zerre', true)}{cell(i, 'ema', false)}{cell(i, 'ema', true)}
+        {cell(i, 'mms', false)}{cell(i, 'mms', true)}{cell(i, 'zerre', false)}{cell(i, 'zerre', true)}{cell(i, 'ema', false)}{cell(i, 'ema', true)}{cell(i, 'ahenk', false)}{cell(i, 'ahenk', true)}
        </tr>
       ))}
      </tbody>
     </table>
    </div>
+   <p className="mt-4 text-xs opacity-70">Ahenk Cep sesi yapay zekâ ile üretilmiş sentetik bir sestir. Ahenk Cep — Ahenk (https://github.com/ozguradmin/ahenk-turkish-tts), CC BY 4.0; EMA Lightning (Apache-2.0) üzerine ince ayar.</p>
   </main>
  )
 }
