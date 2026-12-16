@@ -391,6 +391,8 @@ progress::-webkit-progress-bar{background:#322a36}progress::-webkit-progress-val
 .neon-landing .ac-path-card{box-shadow:0 0 0 1px color-mix(in srgb,var(--ac) 8%,transparent),0 0 18px -9px var(--n-glow)}
 .neon-landing .ac-sources{padding-top:34px;margin-top:20px}
 .neon-landing .ac-group-title{text-shadow:0 0 22px color-mix(in srgb,var(--ac) 24%,transparent)}
+.neon-landing::before{left:calc(50% - 49vw);width:98vw}.neon-landing::after{inset-inline:calc(50% - 49vw)}
+.neon-landing .ac-paths::before,.neon-landing .ac-modules::before,.neon-landing .ac-sources::before{left:calc(50% - 49vw);width:98vw;height:140px;background:radial-gradient(ellipse 50% 100% at 50% 0,color-mix(in srgb,var(--ac) 26%,transparent),transparent 72%)}
 @media(max-width:760px){.neon-landing::after{inset-block-start:620px;background-size:100% 900px,100% 900px;background-position:0 0,0 450px}}
 .ac-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,.95fr);gap:38px;align-items:center;padding:44px 0 36px}
 .ac-hero h1{font-size:clamp(2.8rem,5.6vw,5.2rem);line-height:1.04;letter-spacing:-.05em;max-width:700px;background:linear-gradient(105deg,#fff 14%,var(--ac-bright) 62%,var(--ac) 100%);background-clip:text;-webkit-text-fill-color:transparent}
