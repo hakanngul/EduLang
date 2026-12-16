@@ -3,6 +3,7 @@
 import { TTS_CACHE_NAME, TTS_FILES, TTS_MODEL_BYTES, TTS_ORT_PATH, TTS_SAMPLE_RATE, TTS_WASM_URL, type TtsFile } from './config'
 import { createEma, emaSynth, releaseEma, type EmaRuntime } from './ema/ema'
 import { sha256Hex } from './sha256'
+import { openIdbCache, type IdbFileCache } from './idb-cache'
 
 type OrtModule = typeof import('onnxruntime-web')
 export type WorkerIn = { type: 'init' } | { type: 'synth'; gen: number; index: number; text: string } | { type: 'cancel'; gen: number }
@@ -21,7 +22,9 @@ let initPromise: Promise<void> | null = null
 let currentGen = 0
 
 // Her dosya Cache API'de ayrı saklanır ve SHA-256 ile doğrulanır (bozuk önbellek silinip yeniden indirilir).
-async function fetchFile(f: TtsFile, cache: Cache | null, report: (delta: number) => void): Promise<{ bytes: Uint8Array; cached: boolean }> {
+async function fetchFile(f: TtsFile, cache: Cache | null, idb: IdbFileCache | null, report: (delta: number) => void): Promise<{ bytes: Uint8Array; cached: boolean }> {
+ const idbHit = !cache && idb ? await idb.get(f.url, f.sha256, f.bytes) : undefined
+ if (idbHit) { report(idbHit.byteLength); return { bytes: idbHit, cached: true } } // IndexedDB kaydı yazılırken doğrulandı
  const hit = cache ? await cache.match(f.url) : undefined
  if (hit) {
   const buf = new Uint8Array(await hit.arrayBuffer())
@@ -44,17 +47,21 @@ async function fetchFile(f: TtsFile, cache: Cache | null, report: (delta: number
  for (const p of parts) { out.set(p, off); off += p.byteLength }
  if ((await sha256Hex(out.buffer)) !== f.sha256) throw new Error('Model dosyası doğrulanamadı (sağlama toplamı uyuşmuyor)')
  if (cache) await cache.put(f.url, new Response(out, { headers: { 'content-type': 'application/octet-stream' } })).catch(() => {})
+ else if (idb) await idb.put(f.url, f.sha256, out)
  return { bytes: out, cached: false }
 }
 
 async function downloadModel() {
  const cache = typeof caches !== 'undefined' ? await caches.open(TTS_CACHE_NAME).catch(() => null) : null
  // Hepsi önbellekte mi? Değilse "indiriliyor" mesajı gönder (hoparlör düğmesindeki ilk indirme uyarısı buna bağlı).
- const cachedAll = cache ? (await Promise.all(TTS_FILES.map(f => cache.match(f.url)))).every(Boolean) : false
+ const idb = cache ? null : await openIdbCache()
+ const cachedAll = cache
+  ? (await Promise.all(TTS_FILES.map(f => cache.match(f.url)))).every(Boolean)
+  : idb ? (await Promise.all(TTS_FILES.map(f => idb.get(f.url, f.sha256, f.bytes)))).every(Boolean) : false
  post({ type: 'status', message: cachedAll ? 'Ses modeli önbellekten yükleniyor' : 'Ses modeli indiriliyor' })
  let loaded = 0
  const report = (d: number) => { loaded += d; post({ type: 'progress', loaded, total: TTS_MODEL_BYTES }) }
- const got = await Promise.all(TTS_FILES.map(f => fetchFile(f, cache, report)))
+ const got = await Promise.all(TTS_FILES.map(f => fetchFile(f, cache, idb, report)))
  const by = Object.fromEntries(TTS_FILES.map((f, i) => [f.name, got[i].bytes])) as Record<TtsFile['name'], Uint8Array>
  return by
 }
