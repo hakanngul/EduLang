@@ -19,7 +19,7 @@ export const academyRegistry: AcademyEntry[] = [
  soon('javascript',{name:'JavaScript Academy',title:['JavaScript','Academy'],symbol:'JS',category:'WEB · TARAYICI · NODE',description:'Dilin temellerinden DOM’a ve asenkron koda. Web’in dilini tarayıcıda yazarak öğren.',menuNote:'Web’in dili'}),
  soon('typescript',{name:'TypeScript Academy',title:['TypeScript','Academy'],symbol:'TS',category:'TÜR SİSTEMİ',description:'JavaScript’e tür güvenliği ekle: generics, daraltma ve gerçek projelerde tsconfig.',menuNote:'Tür sistemi'}),
  {id:'python',name:'Python Academy',title:['Python','Academy'],symbol:'Py',category:'VERİ · OTOMASYON',description:'Temel sözdiziminden veri ve otomasyona uzanan uygulamalı yol.',menuNote:'Veri ve otomasyon',href:'/python',status:'preview',accent:academyThemes.python.accent,themeKey:'python'},
- soon('flutter-dart',{name:'Flutter + Dart Academy',title:['Flutter + Dart','Academy'],symbol:'Fl',category:'MOBİL · DART',description:'Dart dilini öğren, sonra Flutter ile widget’lardan mobil arayüzlere ilerle.',menuNote:'Dart ve mobil arayüz'}),
+ {id:'flutter-dart',name:'Flutter + Dart Academy',title:['Flutter + Dart','Academy'],symbol:'Fl',category:'MOBİL · DART',description:'Dart dilini öğren, sonra Flutter ile widget’lardan mobil arayüzlere ilerle.',menuNote:'Dart ve mobil arayüz',href:'/dart',status:'preview',accent:academyThemes['flutter-dart'].accent,themeKey:'flutter-dart'},
 ]
 
 /** Yakında olanlar (ana sayfa + menü "Yakında" kartları). */
