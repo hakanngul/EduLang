@@ -1,12 +1,18 @@
-// Türkçe TTS: Meta MMS-TTS (facebook/mms-tts-tur, VITS) modelinin ONNX dışa aktarımı.
-// Not: "Xenova/mms-tts-tur" Hugging Face'te yok; "ozcancelik/ema-lightning-web" da yok.
-// Model lisansı CC-BY-NC 4.0 (ticari olmayan kullanım). Ticari yayına almadan önce lisansı gözden geçir.
-export const TTS_MODEL_URL =
- process.env.NEXT_PUBLIC_TTS_MODEL_URL ||
- 'https://huggingface.co/rahman777/facebook-mms-tts-tur-onnx/resolve/c4667d5c294fd1d171bdf01fb8f9a1e6983d7e93/mms-tts-tur-onnx/model.onnx'
-// Bütünlük doğrulaması (yalnızca varsayılan model için).
-export const TTS_MODEL_SHA256 = process.env.NEXT_PUBLIC_TTS_MODEL_URL ? '' : '3ccd3b413bd8385e8f959687393a8ebfa01e018c022979e2a28681dd88bb4760'
-export const TTS_MODEL_BYTES = 114205043
-export const TTS_CACHE_NAME = 'edulang-tts-v1'
+// Türkçe TTS: EMA Lightning (tek ses, Apache-2.0) — 3 ONNX grafiği (text, sound, decoder) + meta.json.
+// Kaynak: mrfakename/ema-lightning-webgpu Space'i, sabit commit. Metin normalleştirme: normalizer-tr (WASM).
+const EMA_REV = 'a2c8a396bc92754c63110f1b44e973106c9e7d22'
+const BASE = `https://huggingface.co/spaces/mrfakename/ema-lightning-webgpu/resolve/${EMA_REV}/onnx/`
+
+export type TtsFile = { name: 'text' | 'sound' | 'decoder' | 'meta'; url: string; bytes: number; sha256: string }
+export const TTS_FILES: readonly TtsFile[] = [
+ { name: 'text', url: `${BASE}text.onnx`, bytes: 4_806_399, sha256: '6bebd1b07c9ab89bf561f9b53a7ca56b558a3ab794ecd089062365d9913912a8' },
+ { name: 'sound', url: `${BASE}sound.onnx`, bytes: 18_125_453, sha256: '6a3e48c31423dcb1a781f5518186ac386f033e3b9860cfc3c5cce68a8de67cef' },
+ { name: 'decoder', url: `${BASE}decoder.onnx`, bytes: 12_032_058, sha256: '97966bcf43ae44da7e92fc4f2d987d50bc2d1ceeb4579995270e091e406a7ca5' },
+ { name: 'meta', url: `${BASE}meta.json`, bytes: 368, sha256: '337c8cb15ad4fbad4af02645a653985b7439a628d810c1cbd68d142356aa96e1' },
+]
+export const TTS_WASM_URL = '/tts/normalizer-tr.wasm'
+// İlk indirmenin boyutu (3 ONNX + meta ≈ 34,96 MB), kullanıcıya gösterilen "~35 MB". Normalizer WASM (1,3 MB) kendi kaynağımızdan gelir ve HTTP önbelleğinde durur.
+export const TTS_MODEL_BYTES = TTS_FILES.reduce((a, f) => a + f.bytes, 0)
+export const TTS_CACHE_NAME = 'edulang-tts-v2'
 export const TTS_ORT_PATH = '/vendor/ort/'
-export const TTS_SAMPLE_RATE = 16000
+export const TTS_SAMPLE_RATE = 48000

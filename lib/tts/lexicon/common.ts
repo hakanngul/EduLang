@@ -1,4 +1,4 @@
-// Ortak teknik terimler ve kısaltmalar: MMS-TTS Türkçe modeli İngilizce yazımı Türkçe okur.
+// Ortak teknik terimler ve kısaltmalar: Türkçe TTS modeli İngilizce yazımı Türkçe okur.
 // Değer = Türkçe harflerle yazılmış okunuş. Anahtarlar küçük harf; eşleşme büyük/küçük harf duyarsız.
 export const COMMON: Record<string, string> = {
   // Kısaltmalar (harf harf)
