@@ -7,8 +7,9 @@ import { TTS_CACHE_NAME, TTS_MODEL_BYTES, TTS_MODEL_URL, TTS_ORT_PATH, TTS_SAMPL
 import { toModelText } from '../tts/normalize'
 import { VOCAB } from '../tts/vocab'
 import { phonemize, type ZerreLexicon } from './zerre-phonemize'
+import { createEma, emaSynth, EMA_FILES, EMA_META_URL, EMA_SAMPLE_RATE, EMA_WASM_URL, type EmaRuntime } from './ema/ema'
 
-export type DemoModel = 'mms' | 'zerre'
+export type DemoModel = 'mms' | 'zerre' | 'ema'
 export type DemoIn = { type: 'load'; model: DemoModel } | { type: 'synth'; id: number; model: DemoModel; text: string; voice: number }
 export type DemoOut =
  | { type: 'progress'; model: DemoModel; loaded: number; total: number }
@@ -37,7 +38,7 @@ function getOrt() {
  })())
 }
 
-async function fetchBytes(url: string, cacheName: string, model: DemoModel, expected: number): Promise<{ bytes: Uint8Array; fromCache: boolean }> {
+async function fetchBytes(url: string, cacheName: string, model: DemoModel, expected: number, onProgress?: (loaded: number) => void): Promise<{ bytes: Uint8Array; fromCache: boolean }> {
  const cache = typeof caches !== 'undefined' ? await caches.open(cacheName).catch(() => null) : null
  const hit = cache ? await cache.match(url) : undefined
  if (hit) { const b = new Uint8Array(await hit.arrayBuffer()); return { bytes: b, fromCache: true } }
@@ -51,7 +52,8 @@ async function fetchBytes(url: string, cacheName: string, model: DemoModel, expe
   const { done, value } = await reader.read()
   if (done) break
   parts.push(value); loaded += value.byteLength
-  post({ type: 'progress', model, loaded, total })
+  if (onProgress) onProgress(loaded)
+  else post({ type: 'progress', model, loaded, total })
  }
  const out = new Uint8Array(loaded)
  let off = 0
@@ -84,6 +86,7 @@ function levelAudio(a: Float32Array): Float32Array {
 let mms: InferenceSession | null = null
 let zerre: InferenceSession | null = null
 let zerreLex: ZerreLexicon | null = null
+let ema: EmaRuntime | null = null
 const loading = new Map<DemoModel, Promise<void>>()
 
 async function loadMms() {
@@ -107,6 +110,24 @@ async function loadZerre() {
  zerreLex = lex
  zerre = await o.InferenceSession.create(bytes, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' })
  post({ type: 'loaded', model: 'zerre', bytes: bytes.byteLength, downloadMs: t1 - t0, initMs: performance.now() - t1, fromCache, note: 'zerre-tts int8 (8,5 MB) + ~1,2 MB fonem sözlüğü (indirme süresine dahil)' })
+}
+
+async function loadEma() {
+ const o = await getOrt()
+ const t0 = performance.now()
+ const total = EMA_FILES.reduce((a, f) => a + f.bytes, 0)
+ const got = [0, 0, 0]
+ const report = () => post({ type: 'progress', model: 'ema', loaded: got[0] + got[1] + got[2], total })
+ const [files, meta, wasm] = await Promise.all([
+  Promise.all(EMA_FILES.map((f, i) => fetchBytes(f.url, DEMO_CACHE, 'ema', f.bytes, l => { got[i] = l; report() }))),
+  fetch(EMA_META_URL).then(r => { if (!r.ok) throw new Error(`meta.json indirilemedi (HTTP ${r.status})`); return r.json() }),
+  fetch(EMA_WASM_URL).then(r => { if (!r.ok) throw new Error(`normalizer-tr.wasm indirilemedi (HTTP ${r.status})`); return r.arrayBuffer() }),
+ ])
+ const t1 = performance.now()
+ const [text, sound, decoder] = files
+ ema = await createEma(o, { text: text.bytes, sound: sound.bytes, decoder: decoder.bytes }, meta, wasm)
+ await emaSynth(ema, 'merhaba.') // ısınma: ilk çalıştırma ek süre içerir
+ post({ type: 'loaded', model: 'ema', bytes: files.reduce((a, f) => a + f.bytes.byteLength, 0) + wasm.byteLength, downloadMs: t1 - t0, initMs: performance.now() - t1, fromCache: files.every(f => f.fromCache), note: 'EMA Lightning (8,6M parametre, fp32 ONNX, tek ses, 48 kHz) + normalizer-tr WASM (1,3 MB); oturum açma süresi ısınma cümlesini içerir' })
 }
 
 function encodeMms(text: string) {
@@ -154,7 +175,7 @@ ctx.onmessage = (e: MessageEvent<DemoIn>) => {
  const m = e.data
  if (m.type === 'load') {
   if (!loading.has(m.model)) {
-   const p = (m.model === 'mms' ? loadMms() : loadZerre()).catch(err => {
+   const p = (m.model === 'mms' ? loadMms() : m.model === 'ema' ? loadEma() : loadZerre()).catch(err => {
     loading.delete(m.model)
     post({ type: 'error', model: m.model, message: err instanceof Error ? err.message : String(err) })
    })
@@ -165,12 +186,12 @@ ctx.onmessage = (e: MessageEvent<DemoIn>) => {
  void (async () => {
   try {
    await loading.get(m.model)
-   if (m.model === 'mms' ? !mms : !zerre) throw new Error('Model yüklenmedi')
+   if (m.model === 'mms' ? !mms : m.model === 'ema' ? !ema : !zerre) throw new Error('Model yüklenmedi')
    const t0 = performance.now()
-   const raw = m.model === 'mms' ? await synthMms(m.text) : await synthZerre(m.text, m.voice)
+   const raw = m.model === 'mms' ? await synthMms(m.text) : m.model === 'ema' ? await emaSynth(ema!, m.text) : await synthZerre(m.text, m.voice)
    const ms = performance.now() - t0
    const samples = levelAudio(raw)
-   post({ type: 'audio', id: m.id, model: m.model, samples, sampleRate: m.model === 'mms' ? TTS_SAMPLE_RATE : ZERRE_SAMPLE_RATE, ms }, [samples.buffer])
+   post({ type: 'audio', id: m.id, model: m.model, samples, sampleRate: m.model === 'mms' ? TTS_SAMPLE_RATE : m.model === 'ema' ? EMA_SAMPLE_RATE : ZERRE_SAMPLE_RATE, ms }, [samples.buffer])
   } catch (err) {
    post({ type: 'error', model: m.model, id: m.id, message: err instanceof Error ? err.message : String(err) })
   }
