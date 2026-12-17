@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev --hostname 0.0.0.0",
+    "dev:https": "node scripts/dev-https.mjs",
     "build": "next build",
     "start": "next start --hostname 0.0.0.0",
     "start:runner": "node --env-file=.env scripts/start-runner.mjs",

@@ -2,17 +2,22 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { normalizeTechnicalText } from '../tts/normalize'
 import { SAMPLES } from './samples'
-import type { DemoIn, DemoModel, DemoOut } from './demo.worker'
+import type { DemoDevice, DemoIn, DemoModel, DemoOut } from './demo.worker'
 
-type Stat = { state: 'idle' | 'loading' | 'ready' | 'error'; loaded?: number; total?: number; bytes?: number; downloadMs?: number; initMs?: number; fromCache?: boolean; note?: string; error?: string }
+type Stat = { state: 'idle' | 'loading' | 'ready' | 'error'; loaded?: number; total?: number; bytes?: number; downloadMs?: number; initMs?: number; fromCache?: boolean; note?: string; actualDevice?: DemoDevice; error?: string }
 type Clip = { samples: Float32Array; sampleRate: number; ms: number }
 const MODELS: { id: DemoModel; label: string }[] = [
  { id: 'zerre', label: 'zerre-tts int8' },
  { id: 'ema', label: 'EMA Lightning' },
  { id: 'ahenk', label: 'Ahenk Cep (kadın)' },
 ]
+const DEVICES: { id: DemoDevice; label: string }[] = [
+ { id: 'webgpu', label: 'WebGPU (hızlı)' },
+ { id: 'wasm', label: 'WASM (CPU)' },
+]
 const mb = (n?: number) => (n === undefined ? '–' : `${(n / 1048576).toFixed(1)} MB`)
 const sec = (ms?: number) => (ms === undefined ? '–' : `${(ms / 1000).toFixed(1)} sn`)
+const statKey = (model: DemoModel, device: DemoDevice) => `${model}:${device}`
 
 export function TtsDemo() {
  const worker = useRef<Worker | null>(null)
@@ -20,32 +25,50 @@ export function TtsDemo() {
  const srcRef = useRef<AudioBufferSourceNode | null>(null)
  const nextId = useRef(1)
  const pending = useRef(new Map<number, { key: string }>())
- const [stats, setStats] = useState<Record<DemoModel, Stat>>({ zerre: { state: 'idle' }, ema: { state: 'idle' }, ahenk: { state: 'idle' } })
+ const [stats, setStats] = useState<Record<string, Stat>>({})
  const [clips, setClips] = useState<Record<string, Clip | 'busy' | { error: string }>>({})
  const [voice, setVoice] = useState(0)
+ const [device, setDevice] = useState<DemoDevice>('wasm')
+ const [env, setEnv] = useState<{ secure: boolean; gpu: boolean; isolated: boolean; cores: number } | null>(null)
  const [playing, setPlaying] = useState<string | null>(null)
+ const gpuAvailable = env?.gpu ?? false
+
+ useEffect(() => {
+  const e = {
+   secure: window.isSecureContext,
+   gpu: 'gpu' in navigator,
+   isolated: window.crossOriginIsolated,
+   cores: navigator.hardwareConcurrency || 1,
+  }
+  setEnv(e)
+  if (e.gpu) setDevice('webgpu')
+ }, [])
 
  useEffect(() => {
   const w = new Worker(new URL('./demo.worker.ts', import.meta.url), { type: 'module' })
   worker.current = w
   w.onmessage = (e: MessageEvent<DemoOut>) => {
    const m = e.data
-   if (m.type === 'progress') setStats(s => ({ ...s, [m.model]: { ...s[m.model], state: 'loading', loaded: m.loaded, total: m.total } }))
-   else if (m.type === 'loaded') setStats(s => ({ ...s, [m.model]: { state: 'ready', bytes: m.bytes, downloadMs: m.downloadMs, initMs: m.initMs, fromCache: m.fromCache, note: m.note } }))
+   const key = statKey(m.model, m.device)
+   if (m.type === 'progress') setStats(s => ({ ...s, [key]: { ...s[key], state: 'loading', loaded: m.loaded, total: m.total } }))
+   else if (m.type === 'loaded') setStats(s => ({ ...s, [key]: { state: 'ready', bytes: m.bytes, downloadMs: m.downloadMs, initMs: m.initMs, fromCache: m.fromCache, note: m.note, actualDevice: m.actualDevice } }))
    else if (m.type === 'audio') {
     const p = pending.current.get(m.id)
     if (p) { pending.current.delete(m.id); setClips(c => ({ ...c, [p.key]: { samples: m.samples, sampleRate: m.sampleRate, ms: m.ms } })) }
    } else if (m.type === 'error') {
     const p = m.id !== undefined ? pending.current.get(m.id) : undefined
     if (p && m.id !== undefined) { pending.current.delete(m.id); setClips(c => ({ ...c, [p.key]: { error: m.message } })) }
-    else setStats(s => ({ ...s, [m.model]: { state: 'error', error: m.message } }))
+    else setStats(s => ({ ...s, [key]: { state: 'error', error: m.message } }))
    }
   }
   return () => { w.terminate(); srcRef.current?.stop(); void ctxRef.current?.close() }
  }, [])
 
  const send = (m: DemoIn) => worker.current?.postMessage(m)
- const load = (model: DemoModel) => { setStats(s => ({ ...s, [model]: { state: 'loading' } })); send({ type: 'load', model }) }
+ const load = (model: DemoModel, dev: DemoDevice = device) => {
+  setStats(s => ({ ...s, [statKey(model, dev)]: { ...s[statKey(model, dev)], state: 'loading' } }))
+  send({ type: 'load', model, device: dev })
+ }
 
  const play = useCallback((key: string, clip: Clip) => {
   srcRef.current?.stop()
@@ -60,14 +83,14 @@ export function TtsDemo() {
  }, [])
 
  const run = (idx: number, model: DemoModel, lexicon: boolean) => {
-  const key = `${idx}:${model}:${lexicon ? 'lex' : 'raw'}:${model === 'zerre' ? voice : 0}`
+  const key = `${idx}:${model}:${device}:${lexicon ? 'lex' : 'raw'}:${model === 'zerre' ? voice : 0}`
   const existing = clips[key]
   if (existing && existing !== 'busy' && !('error' in existing)) { play(key, existing); return }
-  if (stats[model].state === 'idle') load(model)
+  if (!stats[statKey(model, device)] || stats[statKey(model, device)].state === 'idle') load(model)
   const id = nextId.current++
   pending.current.set(id, { key })
   setClips(c => ({ ...c, [key]: 'busy' }))
-  send({ type: 'synth', id, model, voice, text: normalizeTechnicalText(SAMPLES[idx], { lexicon }) })
+  send({ type: 'synth', id, model, device, voice, text: normalizeTechnicalText(SAMPLES[idx], { lexicon }) })
  }
  // Üretilen sesi bir kez çal.
  const autoplayed = useRef(new Set<string>())
@@ -78,7 +101,7 @@ export function TtsDemo() {
  }, [clips, play])
 
  const cell = (idx: number, model: DemoModel, lexicon: boolean) => {
-  const key = `${idx}:${model}:${lexicon ? 'lex' : 'raw'}:${model === 'zerre' ? voice : 0}`
+  const key = `${idx}:${model}:${device}:${lexicon ? 'lex' : 'raw'}:${model === 'zerre' ? voice : 0}`
   const c = clips[key]
   const busy = c === 'busy'
   return (
@@ -94,17 +117,35 @@ export function TtsDemo() {
  return (
   <main className="mx-auto max-w-7xl p-6 text-sm">
    <h1 className="mb-1 text-2xl font-bold">TTS karşılaştırma (yalnızca geliştirme)</h1>
-   <p className="mb-4 opacity-80">Aynı cümleler okunuş sözlüğü olmadan (“ham”) ve sözlükle (“sözlüklü”) seslendirilir. Tüm modeller tarayıcıda WASM (CPU) ile çalışır; süreler bu cihaza aittir. Ses seviyeleri eşitlenir. Modeller ilk dinlemede indirilir.</p>
+   <p className="mb-4 opacity-80">Aynı cümleler okunuş sözlüğü olmadan (“ham”) ve sözlükle (“sözlüklü”) seslendirilir. Modeller seçilen cihazda (WebGPU hızlıdır; desteklenmezse ya da çalışmazsa otomatik WASM/CPU'ya düşer) çalışır; süreler bu cihaza aittir. Ses seviyeleri eşitlenir. Modeller ilk dinlemede indirilir, oturumlar model+cihaz başına saklanır.</p>
+   {env && !env.secure && (
+    <div className="mb-4 rounded border border-amber-500/50 bg-amber-500/10 p-3 text-xs">
+     Bu adres güvenli bağlam değil (http + LAN IP): <b>WebGPU kapalı</b>, Cache API yok (IndexedDB kullanılır) ve WASM tek iş parçacıklı çalışır. Hızlı referans için bu makinede <b>http://localhost:3000/tts-demo</b>, başka cihazdan test için HTTPS (<code>npm run dev:https</code>) kullan.
+    </div>
+   )}
+   <div className="mb-4 flex flex-wrap items-center gap-3">
+    <div className="flex items-center gap-1 rounded border p-1">
+     {DEVICES.map(d => (
+      <button key={d.id} disabled={d.id === 'webgpu' && !gpuAvailable} onClick={() => setDevice(d.id)} title={d.id === 'webgpu' && !gpuAvailable ? 'Bu tarayıcıda WebGPU yok' : undefined} className={`rounded px-2 py-1 text-xs disabled:opacity-40 ${device === d.id ? 'bg-white/15 font-semibold' : ''}`}>
+       {d.label}
+      </button>
+     ))}
+    </div>
+    {env && !env.gpu && <span className="text-xs opacity-60">Bu tarayıcıda WebGPU yok; WASM kullanılıyor.</span>}
+    {env && <span className="text-xs opacity-60">
+     {env.secure ? 'güvenli bağlam' : 'güvensiz bağlam'} · WASM {env.isolated ? `${Math.min(4, env.cores)} iş parçacığı` : 'tek iş parçacığı'}
+    </span>}
+   </div>
    <section className="mb-6 grid gap-3 md:grid-cols-3">
     {MODELS.map(m => {
-     const s = stats[m.id]
+     const s = stats[statKey(m.id, device)] ?? { state: 'idle' as const }
      return (
       <div key={m.id} className="rounded border p-3">
        <div className="font-semibold">{m.label}</div>
        {s.state === 'idle' && <button className="mt-2 rounded border px-2 py-1 text-xs" onClick={() => load(m.id)}>Modeli yükle</button>}
        {s.state === 'loading' && <div className="mt-1">Yükleniyor… {s.total ? `${mb(s.loaded)} / ${mb(s.total)}` : ''}</div>}
        {s.state === 'ready' && <div className="mt-1 space-y-0.5">
-        <div>Boyut: {mb(s.bytes)}</div>
+        <div>{s.actualDevice === 'webgpu' ? 'WebGPU' : 'WASM (CPU)'} · Boyut: {mb(s.bytes)}</div>
         <div>{s.fromCache ? 'Önbellekten okundu' : 'İndirme'}: {sec(s.downloadMs)} · oturum açma: {sec(s.initMs)}</div>
         <div className="opacity-70">{s.note}</div>
        </div>}
