@@ -502,24 +502,3 @@ body:has(.dart-surface){--bgx:#ec5fa8}
 .dart-editor .window-bar,.dart-editor .console-bar{background:var(--ac-bar);border-color:var(--ac-border)}.dart-editor .file-tab{border-color:var(--ac);color:var(--ac-text)}.dart-editor .file-tab span{color:var(--ac)}.dart-editor .edition{color:var(--ac-bright)}
 .dart-editor .window-dots i:first-child{background:var(--ac)}.dart-editor .window-dots i:nth-child(2){background:var(--ac-bright)}.dart-editor .window-dots i:nth-child(3){background:var(--ac-text)}
 .dart-editor .console-output{background:var(--ac-editor);color:var(--ac-text)}.dart-editor .console-bar>span{color:var(--ac-text)}.dart-editor .diagnostic svg{color:var(--ac)}
-
-/* Hoparlör (yerel Türkçe TTS) */
-.speaker{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;position:relative}
-.speaker-btn{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px;border-radius:10px;border:1px solid var(--ac-border,#38313a);background:var(--ac-bg-to,#1b181e);color:var(--ac-text,#f1ebee);font:inherit;font-size:.9rem;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s}
-.speaker-btn:hover{background:var(--ac-bg-from,#2b252e);border-color:var(--ac-bright,#4c404b)}
-.speaker-btn:focus-visible{outline:2px solid var(--ac-bright,#e4d3dc);outline-offset:2px}
-.speaker-btn.is-playing{border-color:var(--ac-bright,#e4d3dc)}
-.speaker-spin{animation:speaker-spin 1s linear infinite}
-.speaker-bars{display:inline-flex;align-items:flex-end;gap:2px;height:14px}
-.speaker-bars i{width:3px;background:var(--ac-bright,#e4d3dc);border-radius:2px;animation:speaker-bar .9s ease-in-out infinite}
-.speaker-bars i:nth-child(2){animation-delay:.15s}.speaker-bars i:nth-child(3){animation-delay:.3s}
-.speaker-meter{width:80px;height:4px;border-radius:2px;background:var(--ac-border,#38313a);overflow:hidden}
-.speaker-meter i{display:block;height:100%;background:var(--ac-bright,#e4d3dc);transition:width .2s}
-.speaker-notice{flex-basis:100%;display:flex;align-items:flex-start;gap:8px;margin:2px 0 0;padding:8px 12px;border-radius:10px;border:1px solid var(--ac-border,#38313a);background:var(--ac-chip,var(--ac-bg-to,#1b181e));color:var(--ac-text,#f1ebee);font-size:.85rem;line-height:1.45;max-width:520px}
-.speaker-notice svg{flex:none;margin-top:2px;color:var(--ac-bright,#e4d3dc)}
-.speaker-error{color:#ff9aa8}
-.lesson-copy-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.lesson-copy-heading h2{margin:0}
-@keyframes speaker-spin{to{transform:rotate(360deg)}}
-@keyframes speaker-bar{0%,100%{height:4px}50%{height:14px}}
-@media (prefers-reduced-motion:reduce){.speaker-spin,.speaker-bars i{animation:none}.speaker-bars i{height:10px}}
