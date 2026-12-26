@@ -6,18 +6,17 @@ EduLang, programlama dilleri için Türkçe ve uygulamalı akademiler sunan bir 
 
 ## Yerel geliştirme
 
-Node.js 22+, Docker ve Docker Compose gerekir. `.env.example` dosyasını `.env` olarak kopyala. PostgreSQL parolasını ve çalıştırıcı anahtarını değiştir. PostgreSQL parolası URL’nin bir parçası olduğundan URL güvenli bir değer kullan.
+Node.js 22+ ve PostgreSQL için Docker Compose gerekir. Rust ve Python dersleri çevrimiçi hizmetlerde (Rust Playground, Wandbox) çalışır; Docker kod çalıştırıcısı yalnızca Dart ve Axum dersleri için gerekir (bkz. `docs/runner-isolation.md`). `.env.example` dosyasını `.env` olarak kopyala. PostgreSQL parolasını ve çalıştırıcı anahtarını değiştir. PostgreSQL parolası URL’nin bir parçası olduğundan URL güvenli bir değer kullan.
 
 ```sh
 docker compose up -d db
-docker pull rust:1.91-slim-bookworm
 npm ci
 npx prisma generate
 npx prisma migrate deploy
 npm run seed
 ```
 
-Bir terminalde `npm run start:runner`, diğerinde `npm run dev` çalıştır. Uygulama `http://localhost:3000` adresinde açılır. `npm run seed`, dersleri ve kaynakları Prisma ile yeniden yükler ve kullanıcı ilerlemesine dokunmaz.
+`npm run dev` çalıştır; Dart veya Axum derslerini denemek için ayrı bir terminalde `npm run start:runner` de gerekir (Docker imajları: `docker pull dart:stable`, Axum için `runner/prepare-course-deps.sh`). Uygulama `http://localhost:3000` adresinde açılır. `npm run seed`, dersleri ve kaynakları Prisma ile yeniden yükler ve kullanıcı ilerlemesine dokunmaz.
 
 macOS'ta çalıştırıcıyı açılışta otomatik başlatmak için `scripts/launchd/install-runner-launchd.sh` çalıştır (LaunchAgent `dev.edulang.runner`, günlük `~/Library/Logs/edulang-runner.log`). Kaldırmak için `--uninstall` ver. Proje yolunda boşluk olabilir.
 

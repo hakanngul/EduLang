@@ -4,7 +4,7 @@ import { db } from '@/lib/db'
 import { awardAchievements } from '@/lib/achievements'
 import { recordLessonResult } from '@/lib/gamification'
 import { allowedOrigin,clientKey,rateLimit,readJson } from '@/lib/http'
-import { runnerEndpoint } from '@/lib/runner-endpoint'
+import { execute } from '@/lib/executor'
 import { acquireRunnerLease,releaseRunnerLease } from '@/lib/runner-capacity'
 import { buildHarness,judge,newMarker,stripMarkers,validSuite } from '@/lib/dart-harness.mjs'
 
@@ -26,15 +26,12 @@ export async function POST(req:Request){
  }
  const marker=newMarker()
  const source=suite?buildHarness(code,suite,marker):code
- let result:{ok:boolean;output:string;diagnostics:string}
  const lease=await acquireRunnerLease(user?.id||clientKey(req))
  if(!lease)return Response.json({error:'Önceki kodun hâlâ çalışıyor. Biraz sonra yeniden dene.'},{status:429})
- try{
-  const response=await fetch(runnerEndpoint(),{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${process.env.RUNNER_TOKEN}`},body:JSON.stringify({code:source,profile:'dart'}),signal:AbortSignal.timeout(17000)})
-  if(!response.ok)return Response.json({error:response.status===429?'Çalıştırıcı yoğun. Tekrar dene.':'Dart çalıştırıcısına ulaşılamadı.'},{status:response.status===429?429:503})
-  result=await response.json()
- }catch{return Response.json({error:'Dart çalıştırıcısına ulaşılamadı.'},{status:503})}
+ let result:Awaited<ReturnType<typeof execute>>
+ try{result=await execute('dart',source)}
  finally{await releaseRunnerLease(lease).catch(()=>{})}
+ if(result.unavailable)return Response.json({error:result.diagnostics},{status:result.diagnostics.includes('yoğun')?429:503})
  const verdict=suite?judge(result.output||'',suite,marker):null
  const passed=verdict?verdict.allPassed:undefined
  let stars:number|null=null
