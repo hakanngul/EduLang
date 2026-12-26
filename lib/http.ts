@@ -1,12 +1,16 @@
 import { createHash } from 'node:crypto'
-import { db } from './db'
+import { db, shouldUseMockDb } from './db'
+
+const memoryRateBuckets = new Map<string, { count: number; expires: number }>()
 
 export function allowedOrigin(req: Request) {
   const origin = req.headers.get('origin')
   if (!origin) return false
   try {
     const host = req.headers.get('host')
-    return origin === process.env.PUBLIC_ORIGIN || new URL(origin).host === host
+    const forwardedHost = req.headers.get('x-forwarded-host')
+    const originHost = new URL(origin).host
+    return origin === process.env.PUBLIC_ORIGIN || originHost === host || (!!forwardedHost && originHost === forwardedHost)
   } catch { return false }
 }
 export async function readJson(req: Request, limit: number) {
@@ -30,6 +34,16 @@ export function clientKey(req: Request) {
 }
 export async function rateLimit(scope: string, identity: string, limit: number, seconds: number) {
   const key = scope + ':' + createHash('sha256').update(identity).digest('hex')
+  if (await shouldUseMockDb()) {
+    const now = Date.now()
+    const current = memoryRateBuckets.get(key)
+    if (!current || current.expires <= now) {
+      memoryRateBuckets.set(key, { count: 1, expires: now + seconds * 1000 })
+      return 1 <= limit
+    }
+    current.count += 1
+    return current.count <= limit
+  }
   const [row] = await db.$queryRaw<Array<{count:number}>>`
     INSERT INTO "RateBucket" ("key","count","expires") VALUES (${key},1,NOW() + ${seconds} * INTERVAL '1 second')
     ON CONFLICT ("key") DO UPDATE SET
