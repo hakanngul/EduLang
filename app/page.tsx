@@ -3,7 +3,8 @@ import { ArrowRight, ArrowUpRight, Gamepad2 } from 'lucide-react'
 import { coreAccents, academyThemes } from '@/lib/academy-theme'
 import { AcademyShowcase } from '@/components/academy-showcase'
 import { courseLessons, db } from '@/lib/db'
-import { upcomingAcademies } from '@/lib/academies'
+import { upcomingAcademies, registryOpenAcademies } from '@/lib/academies'
+
 
 const steps = [
  {title:'Yolunu seç',description:'İlgini çeken dili seç ve seviyene uygun derslerden başla.'},
@@ -32,6 +33,7 @@ export default async function Home(){
   {id:'rust',name:'Rust',href:'/rust',accent:coreAccents.rust.accent,category:'Sistem programlama',description:'Ownership’den async’e, temellerden gerçek web projelerine.',meta:`${rustLessons} ders · ${rustProjects} proje`},
   {id:'go',name:'Go',href:'/go',accent:coreAccents.go.accent,category:'Servisler ve eşzamanlılık',description:'Goroutine’lerden HTTP servislerine. Gin, Echo, Chi ve Fiber ile tanış.',meta:`${goLessons} ders`},
   {id:'test-otomasyon',name:'Test Otomasyonu',href:'/test-otomasyon',accent:academyThemes['test-automation'].accent,category:'Playwright, BDD, ISTQB',description:'Test düşüncesinden Playwright, BDD ve CI’a. Testleri TypeScript ile yaz.',meta:`${taModules} modül · ${taLessons} ders`},
+  ...registryOpenAcademies.map(a=>({id:a.id,name:a.title[0],href:a.href,accent:a.accent,category:a.category.toLowerCase().replace(/^./,c=>c.toUpperCase()),description:a.description,meta:'Önizleme'})),
   ...upcomingAcademies.map(a=>({id:a.id,name:a.title[0],accent:a.accent,category:a.category.toLowerCase().replace(/^./,c=>c.toUpperCase()),description:a.description,meta:'Yakında'})),
  ]
  return <div className="hm">

@@ -14,6 +14,16 @@ const image = process.env.RUNNER_IMAGE || (toolchain ? 'alpine:3.23' : 'rust:1.9
 const compile = toolchain
   ? 'set -- /opt/rust/lib/rustlib/*-unknown-linux-musl/bin/rust-lld && timeout -k 1 8 /opt/rust/bin/rustc --edition=2024 -C linker="$1" -C linker-flavor=ld.lld main.rs -o program'
   : 'timeout -k 1 8 rustc --edition=2024 main.rs -o program';
+const pythonImage = process.env.RUNNER_PYTHON_IMAGE || 'python:3.14-slim';
+const pythonRun = `cat > main.py
+        timeout -k 1 5 python -I -B main.py
+        status=$?
+        case "$status" in 137|143) exit 124 ;; *) exit "$status" ;; esac`;
+const dartImage = process.env.RUNNER_DART_IMAGE || 'dart:stable';
+const dartRun = `cat > main.dart
+        timeout -k 1 12 dart run main.dart
+        status=$?
+        case "$status" in 137|143) exit 124 ;; *) exit "$status" ;; esac`;
 const runtime = process.env.RUNNER_RUNTIME;
 if (process.env.RUNNER_REQUIRE_HARDENED_RUNTIME === '1' && !runtime) throw new Error('Üretim ortamı için RUNNER_RUNTIME gerekli.');
 const coursePath = process.env.RUNNER_COURSE_LIBS_DIR;
@@ -45,7 +55,8 @@ function leaveQueue() {
   if (next) { clearTimeout(next.timer); active++; next.resolve(true); }
 }
 
-function sandbox(source, useCourseLibs) {
+function sandbox(source, useCourseLibs, lang = 'rust') {
+  const python = lang === 'python', dart = lang === 'dart', other = python || dart;
   return new Promise(resolve => {
     const name = `academy-${randomUUID()}`;
     const startedAt=Date.now();
@@ -56,12 +67,13 @@ function sandbox(source, useCourseLibs) {
       '--tmpfs=/tmp:rw,exec,nosuid,nodev,size=64m,mode=1777','--workdir=/tmp',
       '--ulimit=nofile=128:128','--ulimit=fsize=16777216:16777216','--ulimit=core=0:0','--log-driver=none',
       ...(runtime ? ['--runtime',runtime] : []),
-      ...(toolchain ? ['--mount',`type=bind,src=${toolchain},dst=/opt/rust,readonly`,'--env','LD_LIBRARY_PATH=/opt/rust/compat'] : []),
-      ...(useCourseLibs ? ['--mount',`type=bind,src=${courseLibs},dst=/opt/course,readonly`] : []),
-      image,'sh','-c',`cat > main.rs && ${compile}${useCourseLibs ? ' ' + courseFlags : ''} || exit "$?"
+      ...(!other && toolchain ? ['--mount',`type=bind,src=${toolchain},dst=/opt/rust,readonly`,'--env','LD_LIBRARY_PATH=/opt/rust/compat'] : []),
+      ...(!other && useCourseLibs ? ['--mount',`type=bind,src=${courseLibs},dst=/opt/course,readonly`] : []),
+      ...(dart ? ['--env','HOME=/tmp','--env','DART_SUPPRESS_ANALYTICS=true',dartImage,'sh','-c',dartRun] : python ? [pythonImage,'sh','-c',pythonRun] : [image,'sh','-c',`cat > main.rs && ${compile}${useCourseLibs ? ' ' + courseFlags : ''} || exit "$?"
         timeout -k 1 2 ./program
         status=$?
-        case "$status" in 137|143) exit 124 ;; *) exit "$status" ;; esac`];
+        case "$status" in 137|143) exit 124 ;; *) exit "$status" ;; esac`]),
+    ];
     const child = spawn('docker',args,{stdio:['pipe','pipe','pipe']});
     const outputDecoder = new StringDecoder('utf8');
     const diagnosticDecoder = new StringDecoder('utf8');
@@ -121,12 +133,12 @@ createServer(async (req,res)=>{
     }
     req.setTimeout(0);
     const {code,profile}=JSON.parse(Buffer.concat(chunks).toString());
-    if(typeof code!=='string' || Buffer.byteLength(code)>30000) return send(400,{error:'Geçersiz Rust kodu.'});
-    if (profile !== undefined && profile !== 'async') return send(400,{error:'Geçersiz ders ortamı.'});
+    if(typeof code!=='string' || Buffer.byteLength(code)>30000) return send(400,{error:'Geçersiz kod.'});
+    if (profile !== undefined && profile !== 'async' && profile !== 'python' && profile !== 'dart') return send(400,{error:'Geçersiz ders ortamı.'});
     if (profile === 'async' && !courseLibs) return send(503,{error:'Tokio ve Axum çalışma ortamı yapılandırılmamış.'});
     entered=await enterQueue();
     if(!entered)return send(429,{error:'Çalıştırıcı dolu. Biraz sonra yeniden dene.'});
-    const result=await sandbox(code,profile === 'async');
+    const result=await sandbox(code,profile === 'async',profile === 'python' ? 'python' : profile === 'dart' ? 'dart' : 'rust');
     send(result.unavailable?503:200,result);
   } catch {send(400,{error:'Geçersiz çalıştırma isteği.'});}
   finally {if(entered)leaveQueue();}

@@ -1,4 +1,4 @@
-// Test Otomasyonu Academy · 23 modül (7’si ISTQB CTFL v4.0.1 temelli). Modül 1-2 bu dosyada, ISTQB modülleri test-automation-istqb.mjs'te, 3-7 test-automation-playwright.mjs,
+// Test Otomasyonu Academy · 24 modül (7’si ISTQB CTFL v4.0.1 temelli). Modül 1-2 bu dosyada, ISTQB modülleri test-automation-istqb.mjs'te, 3-7 test-automation-playwright.mjs,
 // 8-12 test-automation-api-bdd.mjs, 13-16 test-automation-advanced.mjs içinde.
 // Statik içerik: bu derslerin kodu henüz sunucuda çalıştırılmaz (bkz. docs/test-automation-academy-plan.md, MVP sınırı).
 // Kaynak sürümleri yayın öncesi doğrulanmalıdır; edition alanı bunu açıkça belirtir.
@@ -7,6 +7,7 @@ import { playwrightModules, playwrightLessons } from './test-automation-playwrig
 import { apiBddModules, apiBddLessons } from './test-automation-api-bdd.mjs';
 import { advancedModules, advancedLessons } from './test-automation-advanced.mjs';
 import { istqbModules, istqbLessons } from './test-automation-istqb.mjs';
+import { taProjectModules, taProjectLessons } from './test-automation-projects.mjs';
 const draft = 'Taslak · TypeScript 5.9 hedefli, yayın öncesi sürüm doğrulaması bekliyor';
 const src = (title, url) => [title, url, draft];
 const pyramid = src('Practical Test Pyramid (Martin Fowler)', 'https://martinfowler.com/articles/practical-test-pyramid.html');
@@ -22,7 +23,7 @@ export const testAutomationCourses = [
   {
     id: 'test-otomasyon-temeller',
     title: 'Test Otomasyonu',
-    description: 'Test düşüncesinden TypeScript’e, Playwright ve playwright-bdd ile UI/API testlerine, kararlı testlere ve CI’a: etkinlik ve bilet rezervasyon uygulaması üzerinden 23 modül (7’si ISTQB CTFL v4.0.1 temelli, derslerde bölüm ve öğrenme hedefi etiketi).',
+    description: 'Test düşüncesinden TypeScript’e, Playwright ve playwright-bdd ile UI/API testlerine, kararlı testlere ve CI’a: etkinlik ve bilet rezervasyon uygulaması üzerinden 24 modül (7’si ISTQB CTFL v4.0.1 temelli, derslerde bölüm ve öğrenme hedefi etiketi).',
     language: 'typescript',
     modules: [
       ['ta-test-dusuncesi', 'Giriş · Test düşüncesi'],
@@ -31,6 +32,7 @@ export const testAutomationCourses = [
       ...playwrightModules,
       ...apiBddModules,
       ...advancedModules,
+      ...taProjectModules,
     ],
   },
 ];
@@ -138,4 +140,5 @@ export const testAutomationLessons = [
   ...playwrightLessons,
   ...apiBddLessons,
   ...advancedLessons,
+  ...taProjectLessons,
 ];
