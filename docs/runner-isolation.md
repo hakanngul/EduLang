@@ -1,6 +1,23 @@
 # Kod çalıştırıcısı güvenlik ve dağıtım notları
 
-## Mevcut sınır
+## Çevrimiçi sağlayıcılar (Docker'sız yol)
+
+`lib/executor.ts` dil başına sağlayıcı seçer. Karar her zaman sunucuda verilir: gizli testler ve beklenen değerler istemciye gitmez, sağlayıcıya yalnızca birleştirilmiş kaynak kod gönderilir.
+
+| Dil | Varsayılan | Docker çalıştırıcısı gerekir mi? |
+| --- | --- | --- |
+| Rust (Axum hariç tüm dersler, Kodu Onar) | Rust Playground `play.rust-lang.org/execute` (stable, 2024 edition, debug, toplam 10 sn) | Hayır. `EXECUTOR_RUST=runner` ile dönülebilir |
+| Rust, `profile: async` (Axum dersleri) | Yok: Playground'da `axum` crate'i yok (canlı denendi) | Evet |
+| Python | Wandbox `wandbox.org/api/compile.json` (CPython 3.14.x, otomatik seçilir) | Hayır. `EXECUTOR_PYTHON=runner` ile dönülebilir |
+| Go | Resmî Go Playground (önceden beri) | Hayır |
+| Dart | Yok: DartPad derlemeyi tarayıcıda çalıştırır, sunucuya sonuç vermez | Evet |
+| Test Otomasyonu (TypeScript) | Tarayıcı içi, sonucu istemci bildirir (önceden beri) | Hayır |
+
+Doğrulanmayan noktalar: Rust Playground ve Wandbox için yayımlanmış bir hız sınırı veya kullanım şartı bulunamadı; uygulamadaki kullanıcı başına dakikalık sınır ve `RunnerLease` yükü azaltır ama sağlayıcı tarafı garanti vermez. Wandbox tek çalıştırmada ölçümde 4–8 sn sürdü ve sonsuz döngüde 60 sn sonra 504 döndü; uygulama 18 sn'de keser. Playground'un `stable` kanalı yükselirse derleyici mesajları değişebilir. Kod üçüncü taraflara gittiği için öğrencilerin gizli anahtar yazmaması gerekir. Piston'un herkese açık API'si 15 Şubat 2026'dan beri yetkilendirme istiyor, bu yüzden kullanılmadı.
+
+Docker çalıştırıcısı (`runner/server.mjs`) silinmedi: Dart ve Axum dersleri onsuz çalışmaz, ayrıca çevrimiçi hizmetler kullanılamazsa geri dönüş yoludur.
+
+## Mevcut sınır (Docker çalıştırıcısı)
 
 Rust kodu Next.js sürecinde çalışmaz. Ayrı HTTP servisinin başlattığı geçici, ağ erişimi kapalı Docker container'ında derlenir ve çalışır. Container salt okunur kök dosya sistemi, yetkisiz kullanıcı, tüm Linux yeteneklerini düşürme, `no-new-privileges`, özel IPC/UTS/cgroup ad alanları, CPU, bellek, süreç, süre, dosya ve çıktı sınırları kullanır. Docker'ın varsayılan seccomp politikası uygulanır. Bu izolasyon tek başına bir güvenlik garantisi değildir; servis Docker daemon'ına erişebildiği için üretimde uygulamadan ve veritabanından ayrı bir makinede çalıştırılmalıdır.
 

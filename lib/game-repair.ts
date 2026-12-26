@@ -1,13 +1,12 @@
 import { randomBytes } from 'node:crypto'
 import { db } from '@/lib/db'
-import { runnerEndpoint } from '@/lib/runner-endpoint'
+import { execute } from '@/lib/executor'
 import { buildHarness, judge, newMarker, stripMarkers } from '@/lib/python-harness.mjs'
 import * as dartHarness from '@/lib/dart-harness.mjs'
 
 type Case=[string,string]
 export type RepairAnswer={cases:Case[];hints:string[];solution:string}
 export type RepairPayload={prompt:string;starter:string;level:number;boss:boolean;examples:Case[];testCount:number}
-type RunnerResult={ok:boolean;output:string;diagnostics:string}
 export function repairAnswer(value:unknown):RepairAnswer|null{
  if(!value||typeof value!=='object')return null
  const data=value as Partial<RepairAnswer>
@@ -22,12 +21,8 @@ export async function runRepair(language:string,code:string,cases:Case[]){
  const marker=`EDULANG_${randomBytes(12).toString('hex')}`
  if(language==='rust'){
   const source=`${code}\nfn main() {\n${cases.map(([call],index)=>`    println!("${marker}:${index}:{:?}", ${call});`).join('\n')}\n}`
-  let result:RunnerResult
-  try{
-   const response=await fetch(runnerEndpoint(),{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${process.env.RUNNER_TOKEN}`},body:JSON.stringify({code:source}),signal:AbortSignal.timeout(17000)})
-   if(!response.ok)return {unavailable:true,diagnostics:'Rust çalıştırıcısı şu anda yanıt vermiyor.',passed:false,passedCount:0}
-   result=await response.json() as RunnerResult
-  }catch{return {unavailable:true,diagnostics:'Rust çalıştırıcısına ulaşılamadı.',passed:false,passedCount:0}}
+  const result=await execute('rust',source)
+  if(result.unavailable)return {unavailable:true,diagnostics:result.diagnostics,passed:false,passedCount:0}
   const lines=result.output.replace(/\r\n/g,'\n').trimEnd().split('\n')
   const passedCount=result.ok?cases.filter(([,expected],index)=>lines[index]===`${marker}:${index}:${expected}`).length:0
   const diagnostics=result.diagnostics.split(/\r?\n/).filter(line=>!line.includes(marker)).join('\n').slice(0,16000)
@@ -54,12 +49,8 @@ export async function runRepair(language:string,code:string,cases:Case[]){
  if(language==='python'){
   const suite={mode:'function',cases:cases.map(([call,expected])=>({call,expected}))}
   const pyMarker=newMarker()
-  let result:RunnerResult
-  try{
-   const response=await fetch(runnerEndpoint(),{method:'POST',headers:{'content-type':'application/json',authorization:`Bearer ${process.env.RUNNER_TOKEN}`},body:JSON.stringify({code:buildHarness(code,suite,pyMarker),profile:'python'}),signal:AbortSignal.timeout(17000)})
-   if(!response.ok)return {unavailable:true,diagnostics:'Python çalıştırıcısı şu anda yanıt vermiyor.',passed:false,passedCount:0}
-   result=await response.json() as RunnerResult
-  }catch{return {unavailable:true,diagnostics:'Python çalıştırıcısına ulaşılamadı.',passed:false,passedCount:0}}
+  const result=await execute('python',buildHarness(code,suite,pyMarker))
+  if(result.unavailable)return {unavailable:true,diagnostics:result.diagnostics,passed:false,passedCount:0}
   const verdict=judge(result.output||'',suite,pyMarker)
   const diagnostics=stripMarkers(result.diagnostics||'',pyMarker).slice(0,16000)
   return {unavailable:false,diagnostics,passed:Boolean(verdict.allPassed),passedCount:verdict.passed}
@@ -67,12 +58,8 @@ export async function runRepair(language:string,code:string,cases:Case[]){
  if(language==='dart'){
   const suite={mode:'function',cases:cases.map(([call,expected])=>({call,expected}))}
   const dMarker=dartHarness.newMarker()
-  let result:RunnerResult
-  try{
-   const response=await fetch(runnerEndpoint(),{method:'POST',headers:{'content-type':'application/json',authorization:`Bearer ${process.env.RUNNER_TOKEN}`},body:JSON.stringify({code:dartHarness.buildHarness(code,suite,dMarker),profile:'dart'}),signal:AbortSignal.timeout(17000)})
-   if(!response.ok)return {unavailable:true,diagnostics:'Dart çalıştırıcısı şu anda yanıt vermiyor.',passed:false,passedCount:0}
-   result=await response.json() as RunnerResult
-  }catch{return {unavailable:true,diagnostics:'Dart çalıştırıcısına ulaşılamadı.',passed:false,passedCount:0}}
+  const result=await execute('dart',dartHarness.buildHarness(code,suite,dMarker))
+  if(result.unavailable)return {unavailable:true,diagnostics:result.diagnostics,passed:false,passedCount:0}
   const verdict=dartHarness.judge(result.output||'',suite,dMarker)
   const diagnostics=dartHarness.stripMarkers(result.diagnostics||'',dMarker).slice(0,16000)
   return {unavailable:false,diagnostics,passed:Boolean(verdict.allPassed),passedCount:verdict.passed}
