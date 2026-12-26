@@ -16,7 +16,7 @@ export const academyThemes={
 
 /** Yakında açılacak academy'lerin vurgu renkleri. Açılınca tam palete (academyThemes) taşınır.
  * Açık academy renkleriyle çakışmamalı: Rust turuncu, Go cyan, Test Otomasyonu mor, Python yeşil (açıldı, academyThemes'te). */
-export const upcomingAccents={javascript:'#f2c83b',typescript:'#3b82f6'} as const
+export const upcomingAccents={} as Record<string,string>
 
 /** Rust ve Go kendi sabit CSS'lerini korur; neon katmanı için sadece vurgu renklerini buradan okur. */
 export const coreAccents={rust:{accent:'#ff8054',bright:'#ffa585'},go:{accent:'#00add8',bright:'#67d8ef'}} as const
